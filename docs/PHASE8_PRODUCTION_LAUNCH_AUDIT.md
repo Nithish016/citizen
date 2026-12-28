@@ -8,9 +8,9 @@
 ---
 
 ## 1. Overall Project Health
-The core modular monolith (`backend/`: Spring Boot 3.5 / Java 21 / MongoDB) and client application (`frontend/`: React 18 / Vite 7 / Leaflet / Tailwind CSS) compile, package, pass all automated unit/integration/UI suites, and boot cleanly into an executable JAR. During Phase 8, 7 real security, correctness, performance, and multi-city bugs were identified and fixed with regression tests added.
+The core modular monolith (`backend/`: Spring Boot 3.5 / Java 21 / PostgreSQL) and client application (`frontend/`: React 18 / Vite 7 / Leaflet / Tailwind CSS) compile, package, pass all automated unit/integration/UI suites, and boot cleanly into an executable JAR. During Phase 8, 7 real security, correctness, performance, and multi-city bugs were identified and fixed with regression tests added.
 
-Remaining blockers to **public launch** are operational, legal, and infrastructure-provisioning gaps rather than broken application architecture: live cloud credentials (`MONGODB_URI`, `AI_API_KEY`, Cloudinary storage, commercial map tile key) are not yet provisioned in this environment, account deletion is logged as an `OPEN` manual ticket rather than an automated workflow, and DPDP Act, 2023 legal review has not been performed.
+Remaining blockers to **public launch** are operational, legal, and infrastructure-provisioning gaps rather than broken application architecture: live cloud credentials (`DATABASE_URL`, `AI_API_KEY`, Cloudinary storage, commercial map tile key) are not yet provisioned in this environment, account deletion is logged as an `OPEN` manual ticket rather than an automated workflow, and DPDP Act, 2023 legal review has not been performed.
 
 ---
 
@@ -50,7 +50,7 @@ Remaining blockers to **public launch** are operational, legal, and infrastructu
    - **Fix:** Synced `groundtruth_city_id` and `groundtruth:city-changed` events across `ReportIssuePage.jsx` and `NearbyIncidentsPage.jsx`.
 
 ### Remaining Medium / Operational / Legal Gaps (Open)
-- `AuthorityReviewService.assignReviewer`, `Department`, and `AIAnalysisService` remain unverified against a live remote MongoDB Atlas instance locally because `MONGODB_URI` is unset.
+- `AuthorityReviewService.assignReviewer`, `Department`, and `AIAnalysisService` remain unverified against a live remote Supabase PostgreSQL instance locally because `DATABASE_URL` is unset.
 - `PrivacyRequest` (`DELETION` / `CORRECTION`) logs an `OPEN` intake record rather than automated self-service account erasure.
 - `frontend/.env` defaults `VITE_MAP_TILE_URL` to public OSM tiles for local dev; production deployment on Vercel must supply a compliant tile provider URL (e.g., MapTiler).
 - Rate limiting uses in-memory per-instance `ConcurrentHashMap` buckets (effective for single-instance Render starter; requires Redis-backed distributed limits before multi-instance horizontal scaling).
@@ -71,7 +71,7 @@ Remaining blockers to **public launch** are operational, legal, and infrastructu
 ### Performance & Load Findings
 - **In-Process Concurrent Multi-City Load Benchmark** (`Phase7ExpansionAndLoadTest`, 8 threads × 2,400 operations across 6 Indian cities with mocked repositories): `elapsedMs=122`, `throughput=19672.1 ops/sec`, `p50=0.260ms`, `p95=0.965ms`, `heapDeltaMb=18.19`.
 - **Frontend Bundle Sizes**: Largest lazy-loaded chunk `DataChart` = `424.68 kB` (`114.73 kB` gzip); main entry `index` = `295.57 kB` (`99.73 kB` gzip); Leaflet map chunk = `40.36 kB` (`11.52 kB` gzip) + TileLayer chunk = `153.05 kB` (`44.56 kB` gzip).
-- **Important Scope Limitation:** Live MongoDB Atlas query p95 latencies and live Cloudinary/Gemini network latencies are not yet measured locally because cloud credentials are unset.
+- **Important Scope Limitation:** Live Supabase PostgreSQL query p95 latencies and live Cloudinary/Gemini network latencies are not yet measured locally because cloud credentials are unset.
 
 ---
 
@@ -89,14 +89,14 @@ Items requiring **qualified Indian legal counsel review** before public launch:
 
 | Component | Status | Blocker / Required Action |
 | :--- | :--- | :--- |
-| Render Backend (`render.yaml`, `Dockerfile`, `ProductionConfigValidator`) | Config & JAR ready; **not deployed live** | Provision `MONGODB_URI`, 256-bit `JWT_SECRET`, `CORS_ALLOWED_ORIGINS`, `AI_API_KEY`, Cloudinary vars, and `RATE_LIMIT_TRUST_FORWARDED_FOR=true` (behind Render proxy) |
+| Render Backend (`render.yaml`, `Dockerfile`, `ProductionConfigValidator`) | Config & JAR ready; **not deployed live** | Provision `DATABASE_URL`, 256-bit `JWT_SECRET`, `CORS_ALLOWED_ORIGINS`, `AI_API_KEY`, Cloudinary vars, and `RATE_LIMIT_TRUST_FORWARDED_FOR=true` (behind Render proxy) |
 | Vercel Frontend (`vercel.json`, `dist/`) | Build & SPA rewrites ready; **not deployed live** | Set `VITE_API_BASE_URL` and commercial `VITE_MAP_TILE_URL` (non-public OSM provider) |
-| MongoDB Atlas & Backups | Index definitions coded (`MongoIndexInitializer`); **not provisioned** | Create Atlas cluster, restricted DB user, IP allowlist, automated snapshots, and test restore drill |
+| Supabase PostgreSQL & Backups | Index definitions coded (`supabase_schema.sql`); **not provisioned** | Provision Supabase PostgreSQL project, restricted DB user, IP allowlist, automated snapshots, and test restore drill |
 | Monitoring & Rollback | `/actuator/health` & `/api/v1/health` live; **external APM/alerts unset** | Configure uptime monitoring, error alerts, and verified Render/Vercel rollback tags |
 
 ---
 
 ## 6. Recommended Next Steps
-1. Provision MongoDB Atlas, Cloudinary, Gemini/OpenAI API key, and MapTiler (or compatible OSM provider) keys into Render and Vercel staging environments (`prod` profile active).
+1. Provision Supabase PostgreSQL, Cloudinary, Gemini/OpenAI API key, and MapTiler (or compatible OSM provider) keys into Render and Vercel staging environments (`prod` profile active).
 2. Execute end-to-end smoke tests against live staging URLs (citizen signup, photo EXIF verification, real AI analysis, Evidence Fusion merge/reverse, `CITY_ADMIN` Hyderabad/Bengaluru isolation).
 3. Complete DPDP Act legal review with counsel, add Data Fiduciary contact notice + automated account erasure handler, then transition to **READY FOR CONTROLLED PILOT** (Hyderabad invite pilot) before opening public national registration.

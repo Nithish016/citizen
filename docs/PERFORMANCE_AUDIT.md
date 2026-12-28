@@ -1,6 +1,6 @@
 # GroundTruth AI — Performance Audit
 
-**Scope:** Vite Production Bundle, Route Code-Splitting, Image Optimization, MongoDB Indexing, Caching, and Query Bounding.
+**Scope:** Vite Production Bundle, Route Code-Splitting, Image Optimization, PostgreSQL Indexing, Caching, and Query Bounding.
 
 ---
 
@@ -21,5 +21,5 @@ Actual observed Vite build output (`vite v7.3.8`, `9.34s` build time):
 - **Server-Side Pagination & Caps:** Public/admin list endpoints clamp page sizes (`size <= 100`), map markers cap at `200`, and Leaflet marker clustering renders large marker sets cleanly.
 - **Image Optimization:** `StorageService.sanitizeAndOptimize` downscales oversized photos (`MAX_IMAGE_DIMENSION = 1920`) and re-encodes as compressed JPEG (`Cache-Control: public, max-age=3600` on `/api/v1/evidence/{id}/file`).
 - **Public Read Caching:** Spring `@Cacheable` caches non-sensitive `cities`, `cityWards`, and `publicCityStats` with explicit `@CacheEvict` on admin mutations.
-- **MongoDB Indexes (`MongoIndexInitializer`):** Compound indexes on `cityId`, unique reference/incident codes, and `2dsphere` GeoJSON indexes support city-scoped geospatial queries without collection scans.
-- **Observed Bottleneck / Follow-Up:** High-volume analytics methods (`PilotEvaluationService`, `CivicIntelligenceService`) currently filter in-memory lists retrieved per `cityId`; as report volume grows past tens of thousands per city, migrate date/category filters into native MongoDB aggregation pipelines (`MongoTemplate.aggregate`) and benchmark with real Atlas datasets.
+- **PostgreSQL Indexes (`supabase_schema.sql`):** Compound indexes on `cityId`, unique reference/incident codes, and `PostgreSQL bounding-box & Haversine` GeoJSON indexes support city-scoped geospatial queries without collection scans.
+- **Observed Bottleneck / Follow-Up:** High-volume analytics methods (`PilotEvaluationService`, `CivicIntelligenceService`) currently filter in-memory lists retrieved per `cityId`; as report volume grows past tens of thousands per city, migrate date/category filters into native PostgreSQL SQL queries (`PostgreSQL native queries`) and benchmark with real Supabase datasets.

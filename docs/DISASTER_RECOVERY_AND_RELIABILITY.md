@@ -1,7 +1,7 @@
 # GroundTruth AI – Long-Term Reliability, Backup Verification & Disaster Recovery
 
 ## 1. Automated & Verified Backups
-- **MongoDB Atlas:** Enable continuous cloud backups / scheduled daily snapshots with point-in-time recovery in a restricted Atlas project.
+- **Supabase PostgreSQL:** Enable continuous cloud backups / scheduled daily snapshots with point-in-time recovery in a restricted Supabase project.
 - **Verification Cadence:** Operators perform quarterly staging restore drills and record snapshot references via `POST /api/v1/admin/data/backup-verification` (`audit_logs` event `BACKUP_VERIFIED`).
 - **Evidence Storage:** Cloudinary original evidence uses `authenticated` private storage type alongside public-safe EXIF-stripped derivatives.
 
@@ -18,6 +18,6 @@
 - **Frontend (Vercel):** Trigger instant Vercel deployment promotion to the prior verified production build (`dist/`), maintaining backward-compatible `/api/v1` contracts.
 
 ## 4. Database Optimization & Security Patching
-- Maintain compound `(cityId, status, createdAt DESC)` and `2dsphere` geospatial indexes via `MongoIndexInitializer`.
+- Maintain compound `(cityId, status, createdAt DESC)` and `PostgreSQL bounding-box & Haversine` geospatial indexes via `supabase_schema.sql`.
 - Enforce city data retention schedules (`PATCH /api/v1/cities/{cityId}/retention`, 30–3650 days).
 - Run monthly Maven (`pom.xml`) and npm (`package.json`) security dependency updates alongside the full JUnit + Vitest + Vite verification gates before release promotion.

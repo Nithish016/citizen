@@ -45,4 +45,4 @@ Every implemented feature below reflects actual inspection of controllers, React
 | Issue Classification, Severity & Uncertainty | `AIAnalysisService` | **PARTIALLY IMPLEMENTED** (real backend integration ready, running in explicit `placeholder` mode until `AI_API_KEY` is configured) |
 | Priority Scoring Engine | `PriorityScoringService` | **PASS** (0.40/0.25/0.20/0.15 weighted breakdown, advisory label) |
 | Emerging Issue Detection & Hotspots | `AdminIntelligencePage.jsx`, `AdminHotspotsPage.jsx`, `CivicIntelligenceService` | **PASS** (patterns explicitly labeled unconfirmed; ~450m public grid) |
-| Predictive Analytics & Model Monitoring | `CivicIntelligenceService`, `AdminModelEvaluationPage.jsx` | **PASS** (returns `"Insufficient data for reliable prediction."` below threshold; MAE/RMSE + intervals + rollback ready; awaiting live multi-week Atlas history) |
+| Predictive Analytics & Model Monitoring | `CivicIntelligenceService`, `AdminModelEvaluationPage.jsx` | **PASS** (returns `"Insufficient data for reliable prediction."` below threshold; MAE/RMSE + intervals + rollback ready; awaiting live multi-week Supabase PostgreSQL history) |

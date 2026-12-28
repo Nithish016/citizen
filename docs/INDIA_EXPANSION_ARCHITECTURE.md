@@ -24,7 +24,7 @@ Enforced centrally on the backend in `CityAccessValidator`:
 
 ## 4. Database, Caching & Modular Monolith Scaling
 - **Architecture**: Modular monolith separated cleanly into domain packages (`controller`, `service`, `repository`, `model`, `security`, `integration`, `config`).
-- **MongoDB Indexes (`MongoIndexInitializer`)**: `2dsphere` geospatial indexes on `Report.location`, `Incident.location`, and `Ward.center`; compound `(cityId, status, createdAt DESC)` indexes on `incidents` and `reports`; indexed `cityId` across collections.
+- **PostgreSQL Indexes (`supabase_schema.sql`)**: `PostgreSQL bounding-box & Haversine` geospatial indexes on `Report.location`, `Incident.location`, and `Ward.center`; compound `(cityId, status, createdAt DESC)` indexes on `incidents` and `reports`; indexed `cityId` across collections.
 - **Caching (`ScalabilityConfig`)**: `@EnableCaching` with `ConcurrentMapCacheManager` caching `cities`, `cityWards`, and `publicCityStats`, evicted cleanly on city/ward updates and feedback mutations.
 - **India-Wide Map & Geocoding**: Configurable OSM-compatible tile URL (`VITE_MAP_TILE_URL`), GeoJSON verified `Ward.boundaryGeoJson` rendering, marker clustering, approximate public location rounding, and backend configurable geocoding (`GET /api/v1/maps/geocode`, returning HTTP 503 until `MAP_GEOCODING_PROVIDER` & `MAP_GEOCODING_URL` are configured).
 
@@ -39,6 +39,6 @@ Enforced centrally on the backend in `CityAccessValidator`:
 - `POST /api/v1/privacy/requests` & `GET /api/v1/privacy/requests/my`: Authenticated citizen `CORRECTION` and `DELETION` workflows backed by audit logging.
 
 ## 7. Phased India Expansion Roadmap
-1. **Stage 1 (Current — Hyderabad Pilot)**: Verify evidence-fusion reviewer workflows, Telugu/English citizen onboarding, EXIF privacy pipeline, and MongoDB Atlas production monitoring in `hyd-in`.
+1. **Stage 1 (Current — Hyderabad Pilot)**: Verify evidence-fusion reviewer workflows, Telugu/English citizen onboarding, EXIF privacy pipeline, and Supabase PostgreSQL production monitoring in `hyd-in`.
 2. **Stage 2 (Metro Rollout — BLR, CHE, MUM, DEL, PUN)**: Assign city-scoped `CITY_ADMIN` & `REVIEWER` teams, upload verified ward GeoJSON boundaries, configure city-specific departments, and configure compliant tile/geocoding providers per regional volume.
-3. **Stage 3 (Tier-2 Expansion & Authorized Integrations)**: Onboard Tier-2/3 cities via `/cities/onboard`, integrate official municipal APIs only after formal MOU & credential authorization (`docs/AUTHORIZED_INTEGRATIONS.md`), and evaluate horizontal read replicas / MongoDB sharding on `cityId` when sustained collection volume justifies it.
+3. **Stage 3 (Tier-2 Expansion & Authorized Integrations)**: Onboard Tier-2/3 cities via `/cities/onboard`, integrate official municipal APIs only after formal MOU & credential authorization (`docs/AUTHORIZED_INTEGRATIONS.md`), and evaluate horizontal read replicas / PostgreSQL partitioning / read replicas on `cityId` when sustained collection volume justifies it.

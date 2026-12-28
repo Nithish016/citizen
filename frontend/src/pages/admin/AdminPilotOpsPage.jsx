@@ -673,7 +673,7 @@ export default function AdminPilotOpsPage() {
               type="text"
               value={backupRef}
               onChange={(e) => setBackupRef(e.target.value)}
-              placeholder="Atlas Snapshot ID / Verification ref"
+              placeholder="Supabase Snapshot ID / Verification ref"
               className="input-field text-xs"
             />
             <button type="submit" className="px-4 py-2 rounded-xl bg-navy-800 border border-slate-700 text-teal-200 font-medium">

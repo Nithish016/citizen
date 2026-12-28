@@ -1,5 +1,5 @@
 -- GroundTruth AI - Supabase PostgreSQL Schema
--- All 25 operational tables migrated from MongoDB Atlas to PostgreSQL 17.
+-- Operational schema for 25 tables on PostgreSQL 17.
 -- Row Level Security (RLS) is enabled and direct anon/authenticated PostgREST access
 -- is revoked so all citizen/authority/admin operations pass through Spring Boot RBAC & city isolation.
 

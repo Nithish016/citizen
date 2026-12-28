@@ -17,4 +17,4 @@
 1. **Provision Verified Hyderabad Ward & Department Datasets:** `HYD_WARDS_COUNT=0` locally; upload verified ward boundaries/codes and approved department directories via Admin before launching ward-scoped campaigns. (Do not invent ward geometries or municipal contacts.)
 2. **Assign Live Hyderabad Reviewers & City Admins:** Provision authorized operator accounts (`REVIEWER`, `CITY_ADMIN` scoped to `hyd-in`).
 3. **Obtain Legal Counsel Approval:** Approve Draft Privacy Policy & Draft Terms of Use under Indian DPDP Act, 2023.
-4. **Provision Live MongoDB Atlas + Hosting + Policy-Compliant Map Tiles:** Complete live deployment and smoke verification (`PRODUCTION_SMOKE_TESTS.md`).
+4. **Provision Live Supabase PostgreSQL + Hosting + Policy-Compliant Map Tiles:** Complete live deployment and smoke verification (`PRODUCTION_SMOKE_TESTS.md`).

@@ -1,13 +1,13 @@
 # GroundTruth AI — India-Wide Multi-City Expansion Guide
 
 **Launch Strategy:** Hyderabad-first (`hyd-in`), expanding across Indian cities (`blr-in`, `che-in`, `mum-in`, `del-in`, `pun-in`, and newly onboarded cities) via configuration without rewriting core backend logic.  
-**Product Scope:** Web Application Only (React + Vite, Java 21 + Spring Boot modular monolith, MongoDB Atlas, Leaflet OSM-compatible mapping).
+**Product Scope:** Web Application Only (React + Vite, Java 21 + Spring Boot modular monolith, Supabase PostgreSQL, Leaflet OSM-compatible mapping).
 
 ---
 
 ## 1. Geographic & Ward Dataset Standards
 
-- **Coordinate Order:** All MongoDB `GeoJsonPoint`, `boundingBox` (`[minLng, minLat, maxLng, maxLat]`), and GeoJSON `Polygon` / `MultiPolygon` boundaries strictly use **`[longitude, latitude]`** order.
+- **Coordinate Order:** All JPA `@Embeddable GeoJsonPoint`, `boundingBox` (`[minLng, minLat, maxLng, maxLat]`), and GeoJSON `Polygon` / `MultiPolygon` boundaries strictly use **`[longitude, latitude]`** order.
 - **No Fabricated Boundaries:** GroundTruth AI never invents municipal ward polygons, ward IDs, or agency contacts. City Administrators or Platform Administrators upload verified ward geometries and record the authoritative `boundarySource` reference via:
   - `POST /api/v1/cities/{cityId}/wards` (supports `code`, `name`, `zone`, `lat`, `lng`, verified `boundaryGeoJson`, `boundarySource`)
   - `PATCH /api/v1/cities/{cityId}/config` (supports `boundarySource`, `boundaryGeoJson`, `boundingBox`, `defaultLanguage`, `supportedLanguages`, `reportingInstructions`)
@@ -36,7 +36,7 @@
 ## 4. Scalability Evaluation (Modular Monolith)
 
 - **Why Modular Monolith Remains Appropriate:** Keeping authentication, citizen reporting, Evidence Fusion, AI intelligence, multi-city configuration, analytics, and expansion modules inside a single Spring Boot application avoids cross-service network serialization and operational sprawl until actual city traffic justifies service extraction.
-- **Database Indexing (`MongoIndexInitializer`):** `2dsphere` geospatial indexes plus `cityId` indexes and compound `(cityId, code)` / `(cityId, category)` indexes handle bounded city queries cleanly.
+- **Database Indexing (`supabase_schema.sql`):** `PostgreSQL bounding-box & Haversine` geospatial indexes plus `cityId` indexes and compound `(cityId, code)` / `(cityId, category)` indexes handle bounded city queries cleanly.
 - **Caching & Bounded Queries:**
   - Public, non-sensitive lookups (`cities`, `cityWards`, `publicCityStats`) use Spring `@Cacheable` with explicit `@CacheEvict` on admin updates.
   - Private/citizen-scoped queries are never cached in shared caches.

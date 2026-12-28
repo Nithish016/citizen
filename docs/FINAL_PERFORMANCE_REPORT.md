@@ -18,9 +18,9 @@
 
 ## 2. Backend Scalability, Caching & Indexing
 
-- **Startup Latency:** Packaged Spring Boot JAR started on embedded Tomcat in **`8.802s`** locally (without MongoDB Atlas latency).
+- **Startup Latency:** Packaged Spring Boot JAR started on embedded Tomcat in **`8.802s`** locally (without Supabase PostgreSQL latency).
 - **Pagination & Query Bounds:** All public/admin listings clamp `size <= 100`; map incident view caps at `200`; Leaflet clustering handles dense map markers cleanly.
 - **Caching:** Public non-sensitive lookups (`cities`, `cityWards`, `publicCityStats`) use Spring `@Cacheable` with explicit cache eviction on config changes.
 - **Media Optimization:** `StorageService` caps image dimensions at `1920px`, compresses to sanitized JPEG, and serves sanitized photos with 1-hour public cache headers.
-- **Database Indexes:** `MongoIndexInitializer` defines `2dsphere` GeoJSON `[lng, lat]` indexes and `cityId`-scoped compound indexes across core collections.
-- **Scale Bottleneck Noted:** Multi-collection analytics services (`PilotEvaluationService`, `CivicIntelligenceService`) currently filter in-memory per-city datasets; once city datasets exceed ~50,000 documents, migrate date/category filters into native MongoDB aggregation pipelines and measure live p95 query timings on MongoDB Atlas.
+- **Database Indexes:** `supabase_schema.sql` defines `PostgreSQL bounding-box & Haversine` GeoJSON `[lng, lat]` indexes and `cityId`-scoped compound indexes across core collections.
+- **Scale Bottleneck Noted:** Multi-collection analytics services (`PilotEvaluationService`, `CivicIntelligenceService`) currently filter in-memory per-city datasets; once city datasets exceed ~50,000 documents, migrate date/category filters into native PostgreSQL SQL queries and measure live p95 query timings on Supabase PostgreSQL.

@@ -1,15 +1,15 @@
 # GroundTruth AI — Final System Audit (Phase 20)
 
 **Product:** GroundTruth AI — *"From Citizen Voices to Verified Ground Reality."*  
-**Target:** Web Application Only (React + Vite + Tailwind CSS, Java 21 + Spring Boot, MongoDB Atlas, Leaflet + OSM-compatible tiles).
+**Target:** Web Application Only (React + Vite + Tailwind CSS, Java 21 + Spring Boot, Supabase PostgreSQL, Leaflet + OSM-compatible tiles).
 
 ---
 
 ## 1. Architecture & Codebase Inventory
 
 - **Frontend (`frontend/src/`):** 33 routed pages (`App.jsx` with `React.lazy` code splitting), modular Axios service wrappers (`api.js`, `reportService.js`, `incidentService.js`, `adminService.js`, `pilotService.js`, `intelligenceService.js`, `growthService.js`, `publicService.js`), EN/TE + 6 Indian regional language translation dictionaries (`translations.js`), Leaflet clustering/heatmap components (`IncidentMap.jsx`), and PWA/SEO manifest + offline shell (`frontend/public/`).
-- **Backend (`backend/src/main/java/com/groundtruth/`):** 16 REST controllers versioned cleanly under `/api/v1/*`, Spring Security filter chain (`RateLimitingFilter`, `JwtAuthenticationFilter`), modular monolith service layer (`AuthService`, `ReportService`, `IncidentService`, `AIAnalysisService`, `DuplicateDetectionService`, `EvidenceFusionService`, `PriorityScoringService`, `AuthorityReviewService`, `PilotOperationsService`, `PilotEvaluationService`, `CivicIntelligenceService`, `PredictiveDecisionSupportService`, `MultiCityExpansionService`, `StorageService`, `MonitoringService`, `AuditLogService`), and 25 Spring Data MongoDB repositories.
-- **Database (`MongoIndexInitializer`):** Automated `2dsphere` GeoJSON `[longitude, latitude]`, unique code, and `cityId`-scoped index definitions applied when `MONGODB_URI` is present (`auto-index-creation=false` in properties).
+- **Backend (`backend/src/main/java/com/groundtruth/`):** 16 REST controllers versioned cleanly under `/api/v1/*`, Spring Security filter chain (`RateLimitingFilter`, `JwtAuthenticationFilter`), modular monolith service layer (`AuthService`, `ReportService`, `IncidentService`, `AIAnalysisService`, `DuplicateDetectionService`, `EvidenceFusionService`, `PriorityScoringService`, `AuthorityReviewService`, `PilotOperationsService`, `PilotEvaluationService`, `CivicIntelligenceService`, `PredictiveDecisionSupportService`, `MultiCityExpansionService`, `StorageService`, `MonitoringService`, `AuditLogService`), and 25 Spring Data JPA (PostgreSQL) repositories.
+- **Database (`supabase_schema.sql`):** Automated `PostgreSQL bounding-box & Haversine` GeoJSON `[longitude, latitude]`, unique code, and `cityId`-scoped index definitions applied when `DATABASE_URL` is present (`auto-index-creation=false` in properties).
 
 ---
 
@@ -29,5 +29,5 @@
 ## 3. Remaining Technical Debt & Cloud Dependencies
 
 1. **Public OSM Tile Usage in `.env.example` / `.env`:** Local `.env` points to `tile.openstreetmap.org` for dev; production `VITE_MAP_TILE_URL` MUST use a policy-compliant commercial/dedicated tile provider prior to public launch.
-2. **In-Memory Analytics Filtering & Rate-Limit State:** At multi-city scale (>100k incidents), migrate in-memory analytics filters (`PilotEvaluationService`, `CivicIntelligenceService`) to MongoDB aggregation pipelines and migrate `RateLimitingFilter` / `AuthService.loginTrackers` to shared Redis.
+2. **In-Memory Analytics Filtering & Rate-Limit State:** At multi-city scale (>100k incidents), migrate in-memory analytics filters (`PilotEvaluationService`, `CivicIntelligenceService`) to native PostgreSQL SQL queries and migrate `RateLimitingFilter` / `AuthService.loginTrackers` to shared Redis.
 3. **ESLint Script Absence:** `frontend/package.json` ships `dev`, `build`, `preview`, `test` without an `eslint` target; adding ESLint in CI is recommended post-pilot.

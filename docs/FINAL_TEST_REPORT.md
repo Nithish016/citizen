@@ -13,7 +13,7 @@ Every test result reported below was actually executed **after the final Phase 2
 | **Frontend Workflow & Component Tests** | `npm test` (`vitest run` in `frontend/`) | **PASS — 1 test file (`GroundTruthWorkflows.test.jsx`), 14 tests passed, 0 failed, 0 skipped**. |
 | **Frontend Production Bundle** | `npm run build` (`vite build`) | **PASS** — Transformed `2179` modules into `frontend/dist/` in `15.90s` with PWA, manifest, `sw.js`, `offline.html`, `robots.txt`, and `sitemap.xml`. |
 | **Live Packaged JAR Smoke Verification** | `java -jar groundtruth-api-0.1.0-SNAPSHOT.jar --server.port=8089` | **PASS** — `BOOTED=True`; `GET /api/v1/health` -> `version: "1.20.0"`, `database.status: "NOT_CONFIGURED"`; `GET /api/v1/cities` -> `6` cities; `GET /api/v1/public/integrations/status` -> `authorized: false`; unauthenticated `/api/v1/admin/dashboard`, `/admin/pilot-evaluation/summary`, `/admin/expansion/readiness`, `/admin/intelligence/overview` -> all **HTTP 401**. |
-| **Production Fail-Fast Guard (Earlier Run)** | `--spring.profiles.active=prod` without `MONGODB_URI` | **PASS** — `ProductionConfigValidator` blocked startup with `IllegalStateException`. |
+| **Production Fail-Fast Guard (Earlier Run)** | `--spring.profiles.active=prod` without `DATABASE_URL` | **PASS** — `ProductionConfigValidator` blocked startup with `IllegalStateException`. |
 
 ---
 
@@ -21,4 +21,4 @@ Every test result reported below was actually executed **after the final Phase 2
 
 1. **Frontend Lint Script:** No `lint` script exists in `frontend/package.json` (`scripts` contains `dev`, `build`, `preview`, `test`).
 2. **Online Dependency Vulnerability Audit:** `npm audit --omit=dev` failed with `ENOTFOUND registry.npmjs.org` inside the offline sandbox.
-3. **Live Cloud / Atlas E2E & Restore Drill:** Real MongoDB Atlas writes, Cloudinary uploads, live Gemini/OpenAI inference, Playwright/browser testing on live HTTPS Vercel/Render URLs, and Atlas staging snapshot restoration remain unexecuted until cloud environments are provisioned.
+3. **Live Cloud / Supabase E2E & Restore Drill:** Real Supabase PostgreSQL writes, Cloudinary uploads, live Gemini/OpenAI inference, Playwright/browser testing on live HTTPS Vercel/Render URLs, and Supabase staging backup restoration remain unexecuted until cloud environments are provisioned.

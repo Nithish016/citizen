@@ -12,7 +12,7 @@
 | **Purpose Limitation & Minimization** | Only name, email, optional phone, city, and civic issue evidence are collected; no Aadhaar/government ID documents required. | Verify whether optional `phone` should be removed entirely during pilot phases if not operationally required. |
 | **Data Principal Rights (Access, Correction, Erasure)** | Self-service authenticated `CORRECTION`/`DELETION` workflow (`POST /api/v1/privacy/requests`, `/transparency`) plus self-service account erasure/anonymization (`DELETE /api/v1/privacy/account`, `/citizen/profile`). | Counsel to verify statutory SLA wording (turnaround days, Grievance Officer contact identity/email) before publication. |
 | **Children's Data & Vulnerable Groups** | Platform is general public civic reporting; community guidelines prohibit uploading bystander faces/minors' photos. | Legal counsel to advise on age attestation / parental consent threshold text under applicable DPDP rules. |
-| **Storage Retention & Security Safeguards** | BCrypt-12 password hashing, EXIF stripping, city-scoped access control, server-side secrets, configurable per-city retention (`retentionDays = 365`). | Operational verification of automated MongoDB TTL/purge execution matching legal retention schedule. |
+| **Storage Retention & Security Safeguards** | BCrypt-12 password hashing, EXIF stripping, city-scoped access control, server-side secrets, configurable per-city retention (`retentionDays = 365`). | Operational verification of automated PostgreSQL retention cleanup execution matching legal retention schedule. |
 | **Breach Response Readiness** | Security telemetry (`authFailureCount`, `rateLimitHitCount`, `suspiciousRequestCount`, `server5xxCount`) + `docs/INCIDENT_RESPONSE.md`. | Define statutory notification contact channels (CERT-In / Data Protection Board / affected users) with legal team. |
 
 ---
@@ -20,7 +20,7 @@
 ## 2. Sub-Processor / Third-Party Provider Inventory
 
 Configure and execute Data Processing Agreements (DPAs) / terms review with selected production vendors:
-1. **Database Hosting:** MongoDB Atlas (cluster region selection, e.g., AWS Mumbai `ap-south-1`).
+1. **Database Hosting:** Supabase PostgreSQL (cluster region selection, e.g., AWS Mumbai `ap-south-1`).
 2. **Backend Hosting:** Managed JVM cloud host (e.g., Render).
 3. **Frontend Hosting:** Vercel (static bundle CDN).
 4. **Media Storage (if configured):** Cloudinary (`IMAGE_STORAGE_PROVIDER=cloudinary`).

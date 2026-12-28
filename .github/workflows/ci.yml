@@ -53,7 +53,7 @@ jobs:
 
       - name: Check client bundle for backend secret patterns
         run: |
-          if grep -rnE "AI_API_KEY|JWT_SECRET|DATABASE_URL|DATABASE_PASSWORD|MONGODB_URI|IMAGE_STORAGE_SECRET" dist/assets/; then
+          if grep -rnE "AI_API_KEY|JWT_SECRET|DATABASE_URL|DATABASE_PASSWORD|IMAGE_STORAGE_SECRET" dist/assets/; then
             echo "ERROR: Potential backend secret variable leaked into frontend bundle!"
             exit 1
           fi

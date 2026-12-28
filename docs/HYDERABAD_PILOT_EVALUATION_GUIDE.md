@@ -7,7 +7,7 @@
 
 ## 1. Core Integrity & Governance Rules
 
-1. **Zero Fabricated Metrics:** Every KPI reads directly from MongoDB documents (`reports`, `incidents`, `wards`, `ai_analyses`, `duplicate_suggestions`, `incident_reviews`, `evidence`, `community_feedback`). Empty or below-threshold samples explicitly display `NOT ENOUGH DATA` or `INSUFFICIENT DATA`.
+1. **Zero Fabricated Metrics:** Every KPI reads directly from PostgreSQL records (`reports`, `incidents`, `wards`, `ai_analyses`, `duplicate_suggestions`, `incident_reviews`, `evidence`, `community_feedback`). Empty or below-threshold samples explicitly display `NOT ENOUGH DATA` or `INSUFFICIENT DATA`.
 2. **Independence From External Municipal Action:** Verified status confirms GroundTruth AI human review of citizen evidence. No GHMC or municipal integration is implied. Fixed/resolved claims require linked `RESOLUTION_PROOF` `Evidence`; `RESOLVED` incidents without proof are excluded from evidence-backed resolution claims and tracked separately.
 3. **Human Authority Over AI & Evidence Fusion:** AI classification, confidence, and duplicate suggestions remain strictly advisory (`autoMergeEnabled = false`). Confidence scores are never presented as verified accuracy.
 4. **Anti-Double-Counting & Data Hygiene:**
