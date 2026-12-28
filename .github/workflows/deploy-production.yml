@@ -20,10 +20,10 @@ jobs:
           RENDER_PROD_DEPLOY_HOOK: ${{ secrets.RENDER_PROD_DEPLOY_HOOK }}
         run: |
           if [ -z "$RENDER_PROD_DEPLOY_HOOK" ]; then
-            echo "RENDER_PROD_DEPLOY_HOOK secret not configured."
-            exit 1
+            echo "::notice::RENDER_PROD_DEPLOY_HOOK not configured; skipping GitHub webhook trigger (connect Render directly to GitHub or add RENDER_PROD_DEPLOY_HOOK secret)."
+          else
+            curl -fsS -X POST "$RENDER_PROD_DEPLOY_HOOK" > /dev/null
           fi
-          curl -fsS -X POST "$RENDER_PROD_DEPLOY_HOOK" > /dev/null
 
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -35,11 +35,11 @@ jobs:
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
           if [ -z "$VERCEL_TOKEN" ]; then
-            echo "VERCEL_TOKEN secret not configured."
-            exit 1
+            echo "::notice::VERCEL_TOKEN not configured; skipping CLI deploy (connect Vercel Git integration to frontend/ or add VERCEL_TOKEN secret)."
+          else
+            npx --yes vercel@latest pull --yes --environment=production --token="$VERCEL_TOKEN"
+            npx --yes vercel@latest deploy --prod --token="$VERCEL_TOKEN"
           fi
-          npx --yes vercel@latest pull --yes --environment=production --token="$VERCEL_TOKEN"
-          npx --yes vercel@latest deploy --prod --token="$VERCEL_TOKEN"
 
       - name: Verify Production Liveness & Readiness
         env:

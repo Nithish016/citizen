@@ -15,10 +15,10 @@ jobs:
           RENDER_STAGING_DEPLOY_HOOK: ${{ secrets.RENDER_STAGING_DEPLOY_HOOK }}
         run: |
           if [ -z "$RENDER_STAGING_DEPLOY_HOOK" ]; then
-            echo "RENDER_STAGING_DEPLOY_HOOK secret not configured; skipping webhook."
-            exit 1
+            echo "::notice::RENDER_STAGING_DEPLOY_HOOK not configured; skipping webhook."
+          else
+            curl -fsS -X POST "$RENDER_STAGING_DEPLOY_HOOK" > /dev/null
           fi
-          curl -fsS -X POST "$RENDER_STAGING_DEPLOY_HOOK" > /dev/null
 
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -30,11 +30,11 @@ jobs:
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
           if [ -z "$VERCEL_TOKEN" ]; then
-            echo "VERCEL_TOKEN secret not configured."
-            exit 1
+            echo "::notice::VERCEL_TOKEN not configured; skipping CLI preview deploy."
+          else
+            npx --yes vercel@latest pull --yes --environment=preview --token="$VERCEL_TOKEN"
+            npx --yes vercel@latest deploy --token="$VERCEL_TOKEN"
           fi
-          npx --yes vercel@latest pull --yes --environment=preview --token="$VERCEL_TOKEN"
-          npx --yes vercel@latest deploy --token="$VERCEL_TOKEN"
 
       - name: Verify Staging Readiness Endpoint
         env:
