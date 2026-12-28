@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Allow: /nearby
+Allow: /community
+Allow: /transparency
+Allow: /onboarding
+Disallow: /citizen/
+Disallow: /admin/
+Disallow: /partner/
+Disallow: /incidents/
+Disallow: /api/

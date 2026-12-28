@@ -1,0 +1,32 @@
+# Local dev embedded database
+data/
+backend/data/
+*.mv.db
+*.trace.db
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+backend/.env
+
+# Java / Maven
+backend/target/
+backend/private-uploads/
+private-uploads/
+uploads/
+backend/.mvn/wrapper/maven-wrapper.jar
+*.class
+*.log
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

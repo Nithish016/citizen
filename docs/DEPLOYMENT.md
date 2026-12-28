@@ -1,0 +1,70 @@
+# GroundTruth AI — Production Deployment Guide
+
+## Architecture Overview
+- **Frontend**: Vercel (`frontend/` — React 18 + Vite + Tailwind CSS + React Leaflet)
+- **Backend**: Render Managed Web Service via Docker (`backend/Dockerfile` — Java 21 + Spring Boot 3.5 + Spring Data JPA)
+- **Database**: Supabase PostgreSQL 17 (`ap-south-1` Mumbai Session Pooler recommended for IPv4 cloud hosting & Hyderabad latency; local `dev` falls back automatically to persistent H2 PostgreSQL-mode `./data/groundtruth_ai`)
+- **Object Storage**: Cloudinary (EXIF-stripped public-safe sanitized uploads + authenticated private originals) or local private disk (`placeholder`)
+- **Maps**: Leaflet + configurable OSM-compatible tile provider (OpenStreetMap, MapTiler, Geoapify, Protomaps, or self-hosted tiles — no Google Maps)
+
+---
+
+## 1. Supabase PostgreSQL Setup
+1. Open your Supabase project (e.g., `ap-south-1` Mumbai) and run [`backend/src/main/resources/db/supabase_schema.sql`](file:///c:/Users/gubba/Downloads/citizen%20app/backend/src/main/resources/db/supabase_schema.sql) in the SQL Editor (or let `JPA_DDL_AUTO=update` sync tables and run the RLS/index blocks from `supabase_schema.sql`).
+2. Under **Connect → Method: Session pooler** (`port 5432` — IPv4-compatible for Render), copy:
+   - `DATABASE_URL=jdbc:postgresql://<session-pooler-host>:5432/postgres?sslmode=require`
+   - `DATABASE_USERNAME=postgres.<project-ref>`
+   - `DATABASE_PASSWORD=<your-supabase-db-password>`
+3. Refer to [BACKUP_AND_RECOVERY.md](file:///c:/Users/gubba/Downloads/citizen%20app/docs/BACKUP_AND_RECOVERY.md) for backup verification & restore runbooks.
+
+---
+
+## 2. Backend Deployment (Render)
+1. Connect your GitHub repository to Render using the root [render.yaml](file:///c:/Users/gubba/Downloads/citizen%20app/render.yaml) Blueprint (or create a Docker Web Service pointing to `backend/Dockerfile` with `backend/` as Docker build context).
+2. Set `healthCheckPath` to `/api/v1/health`.
+3. Configure required environment variables in Render Dashboard (`staging` and `prod` environments MUST use separate Supabase databases and separate `JWT_SECRET` keys):
+   - `APP_ENV=prod` (or `staging`)
+   - `SPRING_PROFILES_ACTIVE=prod` (or `staging`)
+   - `PORT=8080`
+   - `DATABASE_URL=jdbc:postgresql://<session-pooler-host>:5432/postgres?sslmode=require`
+   - `DATABASE_USERNAME=postgres.<project-ref>`
+   - `DATABASE_PASSWORD=<supabase-db-password>`
+   - `JPA_DDL_AUTO=update`
+   - `JWT_SECRET=<strong random secret, >= 32 characters>`
+   - `CORS_ALLOWED_ORIGINS=https://your-app.vercel.app` (no trailing slash; comma-separated for multiple domains)
+4. Optional integrations (defaults to `placeholder` so registration, login, reporting, and maps work immediately):
+   - `AI_PROVIDER=gemini` (or `openai`), `AI_API_KEY=<server-side AI key>`, `AI_MODEL=gemini-2.5-flash`
+   - `IMAGE_STORAGE_PROVIDER=cloudinary`, `CLOUDINARY_CLOUD_NAME=<cloud_name>`, `CLOUDINARY_API_KEY=<api_key>`, `IMAGE_STORAGE_SECRET=<api_secret>`
+   - `RATE_LIMIT_TRUST_FORWARDED_FOR=true`
+5. Note: `ProductionConfigValidator` blocks startup in both `staging` and `prod` profiles if `DATABASE_URL` (`jdbc:postgresql://...`), strong `JWT_SECRET`, or explicit non-wildcard `CORS_ALLOWED_ORIGINS` is missing.
+6. Verify health, liveness, and readiness probes after deploy:
+   ```bash
+   curl https://your-backend-service.onrender.com/api/v1/health
+   curl https://your-backend-service.onrender.com/api/v1/health/live
+   curl https://your-backend-service.onrender.com/api/v1/health/ready
+   ```
+   `/api/v1/health/ready` runs `SELECT 1` against Supabase PostgreSQL (`CONNECTED`) and checks `maintenanceMode == false` before returning HTTP `200`.
+
+---
+
+## 3. Frontend Deployment (Vercel)
+1. Import `https://github.com/Nithish016/groundtruthai` in Vercel with **Root Directory** set to **`frontend`**.
+2. Vercel automatically reads [vercel.json](file:///c:/Users/gubba/Downloads/citizen%20app/frontend/vercel.json) (React Router SPA rewrite + `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` headers).
+3. Set public environment variables in Vercel Project Settings (never add backend secrets or `AI_API_KEY` here):
+   - `VITE_API_BASE_URL=https://your-backend-service.onrender.com/api/v1`
+   - `VITE_MAP_TILE_URL=https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png` *(or your MapTiler/OSM provider tile URL)*
+   - `VITE_MAP_ATTRIBUTION=&copy; OpenStreetMap contributors`
+   - `VITE_DEFAULT_CITY_LAT=17.3850`
+   - `VITE_DEFAULT_CITY_LNG=78.4867`
+   - `VITE_DEFAULT_CITY_ZOOM=12`
+4. Ensure your Render `CORS_ALLOWED_ORIGINS` matches your final Vercel domain(s).
+
+---
+
+## 4. Hyderabad-First Launch Provisioning
+- On startup, `CityBootstrapRunner` seeds the 6 default Indian city profiles (`hyd-in`, `blr-in`, `che-in`, `mum-in`, `del-in`, `pun-in`) idempotently without claiming official government integration.
+- Public registration (`/register`) creates `CITIZEN` accounts only.
+- Promote your initial `PLATFORM_ADMIN`, `CITY_ADMIN`, or `REVIEWER` account in Supabase SQL Editor:
+  ```sql
+  UPDATE public.users SET role = 'PLATFORM_ADMIN' WHERE email = 'admin@example.com';
+  ```

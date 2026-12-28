@@ -1,0 +1,45 @@
+name: Deploy Staging
+
+on:
+  push:
+    branches: [staging]
+
+jobs:
+  deploy-staging:
+    name: Deploy to Isolated Staging Environment
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Trigger Render Staging Backend Deploy
+        env:
+          RENDER_STAGING_DEPLOY_HOOK: ${{ secrets.RENDER_STAGING_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$RENDER_STAGING_DEPLOY_HOOK" ]; then
+            echo "RENDER_STAGING_DEPLOY_HOOK secret not configured; skipping webhook."
+            exit 1
+          fi
+          curl -fsS -X POST "$RENDER_STAGING_DEPLOY_HOOK" > /dev/null
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Deploy Staging Frontend Preview to Vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "VERCEL_TOKEN secret not configured."
+            exit 1
+          fi
+          npx --yes vercel@latest pull --yes --environment=preview --token="$VERCEL_TOKEN"
+          npx --yes vercel@latest deploy --token="$VERCEL_TOKEN"
+
+      - name: Verify Staging Readiness Endpoint
+        env:
+          STAGING_HEALTH_URL: ${{ vars.STAGING_HEALTH_URL }}
+        run: |
+          if [ -n "$STAGING_HEALTH_URL" ]; then
+            curl -fsS --retry 10 --retry-delay 15 "$STAGING_HEALTH_URL/ready" > /dev/null
+          fi

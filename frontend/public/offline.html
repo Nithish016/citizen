@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Offline — GroundTruth AI</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: Inter, system-ui, sans-serif;
+        background: #080d19;
+        color: #f8fafc;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+      .card {
+        max-width: 460px;
+        background: #141f30;
+        border: 1px solid rgba(34, 211, 238, 0.25);
+        border-radius: 16px;
+        padding: 28px;
+      }
+      h1 { font-size: 1.25rem; margin: 0 0 8px; }
+      p { color: #94a3b8; font-size: 0.9rem; line-height: 1.5; }
+      button {
+        margin-top: 16px;
+        background: #22d3ee;
+        color: #080d19;
+        border: 0;
+        border-radius: 10px;
+        padding: 10px 16px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <h1>You are currently offline</h1>
+      <p>
+        GroundTruth AI cannot connect to the network right now. To protect your privacy and prevent duplicate civic submissions, report submission and account data are never auto-replayed or stored in shared caches while offline.
+      </p>
+      <button type="button" onclick="window.location.reload()">Retry Connection</button>
+    </main>
+  </body>
+</html>

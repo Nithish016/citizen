@@ -1,0 +1,55 @@
+name: Deploy Production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Semantic release version tag (e.g., v1.14.0)"
+        required: true
+
+jobs:
+  deploy-production:
+    name: Protected Production Release
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Trigger Render Production Backend Deploy
+        env:
+          RENDER_PROD_DEPLOY_HOOK: ${{ secrets.RENDER_PROD_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$RENDER_PROD_DEPLOY_HOOK" ]; then
+            echo "RENDER_PROD_DEPLOY_HOOK secret not configured."
+            exit 1
+          fi
+          curl -fsS -X POST "$RENDER_PROD_DEPLOY_HOOK" > /dev/null
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Deploy Production Frontend to Vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "VERCEL_TOKEN secret not configured."
+            exit 1
+          fi
+          npx --yes vercel@latest pull --yes --environment=production --token="$VERCEL_TOKEN"
+          npx --yes vercel@latest deploy --prod --token="$VERCEL_TOKEN"
+
+      - name: Verify Production Liveness & Readiness
+        env:
+          PROD_HEALTH_URL: ${{ vars.PROD_HEALTH_URL }}
+        run: |
+          if [ -n "$PROD_HEALTH_URL" ]; then
+            curl -fsS --retry 12 --retry-delay 15 "$PROD_HEALTH_URL/live" > /dev/null
+            curl -fsS --retry 12 --retry-delay 15 "$PROD_HEALTH_URL/ready" > /dev/null
+          fi
+
+      - name: Report Deployment Failure
+        if: failure()
+        run: echo "::error::Production deployment or health verification failed. Initiate rollback procedure per docs/RELEASE_CHECKLIST.md."
