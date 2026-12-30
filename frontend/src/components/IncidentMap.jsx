@@ -218,6 +218,7 @@ export default function IncidentMap({
         >
           <TileLayer
             url={env.mapTileUrl}
+            subdomains={env.mapSubdomains}
             attribution={env.mapAttribution}
             eventHandlers={{ tileerror: handleTileError }}
           />
