@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertCircle, CheckCircle2, Crosshair, Globe2, Send } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Crosshair, Globe2, Mic, MicOff, Send } from 'lucide-react';
 import { env } from '../config/env';
 import { usePlatform } from '../context/PlatformContext';
 import { useAuth } from '../context/AuthContext';
@@ -62,6 +62,10 @@ export default function ReportIssuePage() {
 
   const [category, setCategory] = useState('POTHOLE_ROAD');
   const [description, setDescription] = useState('');
+  const [voiceLanguage, setVoiceLanguage] = useState('te-IN');
+  const [voiceState, setVoiceState] = useState('');
+  const [isListening, setIsListening] = useState(false);
+  const recognitionRef = useRef(null);
   const [addressLabel, setAddressLabel] = useState('');
   const [file, setFile] = useState(null);
   const [location, setLocation] = useState({
@@ -77,6 +81,57 @@ export default function ReportIssuePage() {
   const [confirmation, setConfirmation] = useState(null);
 
   const wizardStep = confirmation ? 3 : file && description.trim().length >= 15 ? 2 : 1;
+
+  useEffect(() => () => {
+    recognitionRef.current?.stop?.();
+  }, []);
+
+  const toggleVoiceInput = () => {
+    if (isListening) {
+      recognitionRef.current?.stop?.();
+      setIsListening(false);
+      return;
+    }
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      setVoiceState('Voice input is not supported in this browser. Please type your description.');
+      return;
+    }
+    const recognition = new SpeechRecognition();
+    recognition.lang = voiceLanguage;
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.onstart = () => {
+      setIsListening(true);
+      setVoiceState('Listening… speak clearly about the civic issue.');
+    };
+    recognition.onresult = (event) => {
+      const finalText = Array.from(event.results)
+        .slice(event.resultIndex)
+        .filter((result) => result.isFinal)
+        .map((result) => result[0]?.transcript?.trim())
+        .filter(Boolean)
+        .join(' ');
+      if (finalText) {
+        setDescription((current) => `${current.trim()} ${finalText}`.trim());
+        setVoiceState('Speech added to the description. Review it before submitting.');
+      }
+    };
+    recognition.onerror = (event) => {
+      setIsListening(false);
+      setVoiceState(event.error === 'not-allowed'
+        ? 'Microphone permission was denied. Allow microphone access or type your description.'
+        : `Voice input stopped (${event.error}). You can try again or type instead.`);
+    };
+    recognition.onend = () => setIsListening(false);
+    recognitionRef.current = recognition;
+    try {
+      recognition.start();
+    } catch {
+      setIsListening(false);
+      setVoiceState('Could not start voice input. Please try again or type your description.');
+    }
+  };
 
   const detectGps = () => {
     setError('');
@@ -266,6 +321,29 @@ export default function ReportIssuePage() {
             <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
               Description
             </label>
+            <div className="flex flex-wrap items-center gap-2">
+              <label htmlFor="voice-language" className="text-xs text-slate-400">Voice language</label>
+              <select
+                id="voice-language"
+                value={voiceLanguage}
+                onChange={(e) => setVoiceLanguage(e.target.value)}
+                disabled={isListening}
+                className="input-field w-auto text-xs"
+              >
+                <option value="te-IN">Telugu</option>
+                <option value="hi-IN">Hindi</option>
+                <option value="en-IN">English (India)</option>
+              </select>
+              <button
+                type="button"
+                onClick={toggleVoiceInput}
+                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-medium transition ${isListening ? 'bg-rose-500/15 border-rose-400/30 text-rose-200' : 'bg-cyan-500/15 border-cyan-400/30 text-cyan-200'}`}
+                aria-pressed={isListening}
+              >
+                {isListening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
+                {isListening ? 'Stop listening' : 'Speak complaint'}
+              </button>
+            </div>
             <textarea
               rows={4}
               value={description}
@@ -274,6 +352,8 @@ export default function ReportIssuePage() {
               className="input-field"
               required
             />
+            {voiceState && <p className="text-xs text-cyan-300" role="status" aria-live="polite">{voiceState}</p>}
+            <p className="text-[11px] text-slate-500">Voice recognition depends on browser support and microphone permission. Check the transcribed text before submitting.</p>
           </div>
 
           <div className="space-y-1.5">
