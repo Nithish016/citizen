@@ -44,3 +44,8 @@ export async function fetchCityComparison() {
   const res = await api.get('/admin/intelligence/city-comparison');
   return res.data;
 }
+
+export async function fetchOperationalImpactSnapshot(params = {}) {
+  const res = await api.get('/admin/intelligence/operations', { params });
+  return res.data;
+}

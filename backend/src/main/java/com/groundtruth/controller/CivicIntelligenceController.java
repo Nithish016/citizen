@@ -119,6 +119,15 @@ public class CivicIntelligenceController {
         return ApiResponse.ok(intelligenceService.getModelEvaluation(cityId, caller));
     }
 
+
+    @GetMapping("/admin/intelligence/operations")
+    @PreAuthorize("hasAnyRole('REVIEWER','CITY_ADMIN','PLATFORM_ADMIN')")
+    public ApiResponse<Map<String, Object>> operationsSnapshot(
+            @RequestParam(required = false) String cityId,
+            @AuthenticationPrincipal UserPrincipal caller) {
+        return ApiResponse.ok(intelligenceService.getOperationalImpactSnapshot(cityId, caller));
+    }
+
     @GetMapping("/admin/intelligence/export")
     @PreAuthorize("hasAnyRole('REVIEWER','CITY_ADMIN','PLATFORM_ADMIN')")
     public ApiResponse<Map<String, Object>> exportReport(

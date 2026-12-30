@@ -660,4 +660,132 @@ public class CivicIntelligenceService {
             default -> 4;
         };
     }
+
+    /**
+     * Operational scorecard built from persisted incidents. SLA windows are transparent
+     * pilot defaults, not statutory municipal service commitments.
+     */
+    public Map<String, Object> getOperationalImpactSnapshot(String cityId, UserPrincipal caller) {
+        String effectiveCity = cityAccessValidator.resolveEffectiveCityId(caller, cityId);
+        List<Incident> incidents = loadIncidents(effectiveCity).stream()
+                .filter(i -> i.getMergedIntoIncidentId() == null)
+                .toList();
+        Instant now = Instant.now();
+        Map<String, Long> slaTargets = Map.of(
+                "CRITICAL", 6L, "HIGH", 24L, "MEDIUM", 72L, "LOW", 168L
+        );
+
+        List<Map<String, Object>> overdueItems = new ArrayList<>();
+        Map<String, List<Incident>> byWard = new TreeMap<>();
+        long active = 0;
+        long overdue = 0;
+        long resolved = 0;
+        long corroborated = 0;
+        long corroboratingReports = 0;
+        long verified = 0;
+
+        for (Incident incident : incidents) {
+            boolean terminal = incident.getStatus() == IncidentStatus.RESOLVED
+                    || incident.getStatus() == IncidentStatus.REJECTED;
+            if (terminal) {
+                if (incident.getStatus() == IncidentStatus.RESOLVED) resolved++;
+            } else {
+                active++;
+                long targetHours = slaTargets.getOrDefault(
+                        incident.getPriority() == null ? "MEDIUM" : incident.getPriority().toUpperCase(), 72L);
+                Instant dueAt = incident.getCreatedAt() == null
+                        ? null : incident.getCreatedAt().plusSeconds(targetHours * 3600);
+                if (dueAt != null && now.isAfter(dueAt)) {
+                    overdue++;
+                    double hoursOverdue = Math.round((now.toEpochMilli() - dueAt.toEpochMilli()) / 360000.0) / 10.0;
+                    Map<String, Object> item = new LinkedHashMap<>();
+                    item.put("incidentId", incident.getId());
+                    item.put("incidentCode", incident.getIncidentCode());
+                    item.put("category", incident.getCategory() == null ? "OTHER" : incident.getCategory().name());
+                    item.put("priority", incident.getPriority() == null ? "MEDIUM" : incident.getPriority());
+                    item.put("status", incident.getStatus() == null ? "UNKNOWN" : incident.getStatus().name());
+                    item.put("wardId", incident.getWardId() == null ? "UNASSIGNED" : incident.getWardId());
+                    item.put("dueAt", dueAt.toString());
+                    item.put("hoursOverdue", hoursOverdue);
+                    overdueItems.add(item);
+                }
+            }
+            String wardKey = incident.getWardId() == null || incident.getWardId().isBlank()
+                    ? "UNASSIGNED" : incident.getWardId();
+            byWard.computeIfAbsent(wardKey, ignored -> new ArrayList<>()).add(incident);
+            int reports = Math.max(1, incident.getReportCount());
+            if (reports > 1) {
+                corroborated++;
+                corroboratingReports += reports - 1L;
+            }
+            if (incident.isVerified()) verified++;
+        }
+
+        overdueItems.sort((a, b) -> Double.compare(
+                ((Number) b.get("hoursOverdue")).doubleValue(),
+                ((Number) a.get("hoursOverdue")).doubleValue()));
+        List<Map<String, Object>> wardHealth = new ArrayList<>();
+        for (Map.Entry<String, List<Incident>> entry : byWard.entrySet()) {
+            List<Incident> wardIncidents = entry.getValue();
+            long wardActive = wardIncidents.stream().filter(i ->
+                    i.getStatus() != IncidentStatus.RESOLVED && i.getStatus() != IncidentStatus.REJECTED).count();
+            long wardCritical = wardIncidents.stream().filter(i ->
+                    "CRITICAL".equalsIgnoreCase(i.getPriority())).count();
+            long wardOverdue = wardIncidents.stream().filter(i -> {
+                if (i.getStatus() == IncidentStatus.RESOLVED || i.getStatus() == IncidentStatus.REJECTED
+                        || i.getCreatedAt() == null) return false;
+                long hours = slaTargets.getOrDefault(
+                        i.getPriority() == null ? "MEDIUM" : i.getPriority().toUpperCase(), 72L);
+                return now.isAfter(i.getCreatedAt().plusSeconds(hours * 3600));
+            }).count();
+            double unresolvedRate = wardIncidents.isEmpty() ? 0 : wardActive * 100.0 / wardIncidents.size();
+            double criticalRate = wardIncidents.isEmpty() ? 0 : wardCritical * 100.0 / wardIncidents.size();
+            double overdueRate = wardActive == 0 ? 0 : wardOverdue * 100.0 / wardActive;
+            double score = Math.max(0, Math.min(100,
+                    100.0 - unresolvedRate * 0.45 - criticalRate * 0.25 - overdueRate * 0.30));
+            Map<String, Object> ward = new LinkedHashMap<>();
+            ward.put("wardId", entry.getKey());
+            ward.put("incidentCount", wardIncidents.size());
+            ward.put("activeCount", wardActive);
+            ward.put("overdueCount", wardOverdue);
+            ward.put("criticalCount", wardCritical);
+            ward.put("healthScore", Math.round(score * 10.0) / 10.0);
+            ward.put("scoreLabel", score >= 80 ? "HEALTHY" : score >= 60 ? "NEEDS_ATTENTION" : "AT_RISK");
+            wardHealth.add(ward);
+        }
+        wardHealth.sort((a, b) -> Double.compare(
+                ((Number) a.get("healthScore")).doubleValue(),
+                ((Number) b.get("healthScore")).doubleValue()));
+
+        Map<String, Object> sla = new LinkedHashMap<>();
+        sla.put("activeIncidents", active);
+        sla.put("overdueIncidents", overdue);
+        sla.put("withinTargetIncidents", Math.max(0, active - overdue));
+        sla.put("onTimeRatePercent", active == 0 ? 100.0 : Math.round((active - overdue) * 1000.0 / active) / 10.0);
+        sla.put("targetHoursByPriority", slaTargets);
+        sla.put("overdueQueue", overdueItems.stream().limit(20).toList());
+        sla.put("policyNote", "Pilot SLA defaults measured from report creation: Critical 6h, High 24h, Medium 72h, Low 168h. Configure against actual local authority commitments before operational use.");
+
+        Map<String, Object> community = new LinkedHashMap<>();
+        community.put("incidentCount", incidents.size());
+        community.put("corroboratedIncidentCount", corroborated);
+        community.put("additionalCommunityReports", corroboratingReports);
+        community.put("corroborationRatePercent", incidents.isEmpty() ? 0.0
+                : Math.round(corroborated * 1000.0 / incidents.size()) / 10.0);
+        community.put("verifiedIncidentCount", verified);
+        community.put("verificationRatePercent", incidents.isEmpty() ? 0.0
+                : Math.round(verified * 1000.0 / incidents.size()) / 10.0);
+        community.put("note", "Corroboration counts linked reports on the same incident; it is not proof of independent identity or an automated truth verdict.");
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("cityId", effectiveCity);
+        result.put("generatedAt", now.toString());
+        result.put("sla", sla);
+        result.put("wardHealth", wardHealth);
+        result.put("communityEvidence", community);
+        result.put("resolvedIncidents", resolved);
+        result.put("methodology", "Ward health is a transparent operational index derived from unresolved share, critical-priority share, and overdue share. It is a decision-support indicator, not an official ward rating.");
+        return result;
+    }
+
 }

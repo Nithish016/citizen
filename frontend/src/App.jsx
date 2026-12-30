@@ -33,7 +33,7 @@ const AdminExpansionPage = lazy(() => import('./pages/admin/AdminExpansionPage')
 const AdminGrowthOpsPage = lazy(() => import('./pages/admin/AdminGrowthOpsPage'));
 const AdminIncidentsPage = lazy(() => import('./pages/admin/AdminIncidentsPage'));
 const AdminIncidentReviewPage = lazy(() => import('./pages/admin/AdminIncidentReviewPage'));
-const AdminIntelligencePage = lazy(() => import('./pages/admin/AdminIntelligencePage'));
+const AdminIntelligencePage = lazy(() => import('./pages/admin/AdminIntelligencePage'));\nconst AdminImpactCommandPage = lazy(() => import('./pages/admin/AdminImpactCommandPage'));
 const AdminHotspotsPage = lazy(() => import('./pages/admin/AdminHotspotsPage'));
 const AdminMapPage = lazy(() => import('./pages/admin/AdminMapPage'));
 const AdminAnalyticsPage = lazy(() => import('./pages/admin/AdminAnalyticsPage'));
