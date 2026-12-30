@@ -18,9 +18,15 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class GeocodingService {
+
+    // Nominatim's public service policy requires a maximum of one request per
+    // second. Cache repeated searches and serialize outbound requests per instance.
+    private static final Map<String, List<Map<String, Object>>> GEOCODING_CACHE = new ConcurrentHashMap<>();
+    private static long lastNominatimRequestAt = 0L;
 
     private final AppProperties appProperties;
     private final CityRepository cityRepository;
@@ -55,8 +61,16 @@ public class GeocodingService {
                 ? cityRepository.findByCityId(cityId).orElse(null)
                 : null;
         String scopedQuery = city != null ? query.trim() + ", " + city.getName() + ", India" : query.trim();
+        String cacheKey = scopedQuery.toLowerCase(java.util.Locale.ROOT);
+        List<Map<String, Object>> cached = GEOCODING_CACHE.get(cacheKey);
+        if (cached != null) {
+            return Map.of("provider", mapCfg.getGeocodingProvider(), "query", scopedQuery, "results", cached);
+        }
 
         try {
+            if ("nominatim".equalsIgnoreCase(mapCfg.getGeocodingProvider())) {
+                waitForNominatimRateLimit();
+            }
             String baseUrl = mapCfg.getGeocodingUrl();
             String sep = baseUrl.contains("?") ? "&" : "?";
             StringBuilder urlBuilder = new StringBuilder(baseUrl)
@@ -92,6 +106,10 @@ public class GeocodingService {
                     }
                 }
             }
+            if (GEOCODING_CACHE.size() >= 500) {
+                GEOCODING_CACHE.clear();
+            }
+            GEOCODING_CACHE.put(cacheKey, List.copyOf(results));
             return Map.of(
                     "provider", mapCfg.getGeocodingProvider(),
                     "query", scopedQuery,
@@ -102,5 +120,14 @@ public class GeocodingService {
         } catch (Exception ex) {
             throw new AiProviderUnavailableException("Geocoding request failed: " + ex.getMessage());
         }
+    }
+
+    private static synchronized void waitForNominatimRateLimit() throws InterruptedException {
+        long now = System.currentTimeMillis();
+        long waitMs = 1100L - (now - lastNominatimRequestAt);
+        if (waitMs > 0) {
+            Thread.sleep(waitMs);
+        }
+        lastNominatimRequestAt = System.currentTimeMillis();
     }
 }
