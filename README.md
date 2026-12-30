@@ -25,7 +25,7 @@ An AI-powered citizen civic issue reporting, Evidence Fusion, and civic intellig
 
 ### Prerequisites
 - **Java 21+** (`java -version`)
-- **Node.js 20+** (`node -v`)
+- **Node.js 22.22.2+** (`node -v`)
 - Maven Wrapper is included (`backend/mvnw.cmd` / `backend/mvnw`)
 
 ### 1. Run Backend (`http://127.0.0.1:8082/api/v1`)
@@ -38,7 +38,7 @@ cd backend
 ### 2. Run Frontend (`http://127.0.0.1:5174/`)
 ```powershell
 cd frontend
-npm install
+npm ci
 $env:VITE_API_BASE_URL = "http://127.0.0.1:8082/api/v1"
 npm run dev -- --port 5174 --host 127.0.0.1
 ```

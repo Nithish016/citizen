@@ -21,10 +21,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Use Node.js 20
+      - name: Use Node.js 22.22.2
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22.22.2"
           cache: "npm"
           cache-dependency-path: frontend/package-lock.json
 
@@ -51,10 +51,17 @@ jobs:
           test -f dist/robots.txt
           test -f dist/sitemap.xml
 
-      - name: Check client bundle for backend secret patterns
+      - name: Check client bundle for exposed secret values
+        shell: bash
         run: |
-          if grep -rnE "AI_API_KEY|JWT_SECRET|DATABASE_URL|DATABASE_PASSWORD|IMAGE_STORAGE_SECRET" dist/assets/; then
-            echo "ERROR: Potential backend secret variable leaked into frontend bundle!"
+          set -euo pipefail
+
+          # Search for high-confidence secret VALUE formats, not environment-variable
+          # names. Public UI copy may legitimately mention names such as DATABASE_URL.
+          secret_patterns='-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----|postgres(ql)?://[^[:space:]"]+:[^[:space:]"]+@|AIza[0-9A-Za-z_-]{35}|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{30,}|sb_secret_[A-Za-z0-9_-]{20,}|(AI_API_KEY|JWT_SECRET|DATABASE_PASSWORD|IMAGE_STORAGE_SECRET)[[:space:]]*[:=][[:space:]]*["]?[A-Za-z0-9_./+=-]{12,}'
+
+          if grep -RInE --binary-files=without-match -e "$secret_patterns" dist/assets/; then
+            echo "ERROR: A value matching a known backend-secret format was found in the frontend bundle."
             exit 1
           fi
 
