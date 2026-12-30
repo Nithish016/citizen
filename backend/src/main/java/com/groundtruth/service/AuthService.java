@@ -46,7 +46,7 @@ public class AuthService {
             String appEnv = environment.getProperty("app.env", "dev");
             if (("prod".equalsIgnoreCase(appEnv) || "staging".equalsIgnoreCase(appEnv))
                     && environment.getProperty("app.db-url-provided", "").isBlank()) {
-                throw new DataAccessResourceFailureException("Supabase PostgreSQL database is not configured.");
+                throw new DataAccessResourceFailureException("PostgreSQL database is not configured.");
             }
         }
     }

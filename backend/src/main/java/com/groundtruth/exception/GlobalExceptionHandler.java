@@ -64,7 +64,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> handleDatabaseUnavailable(Exception ex) {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
                 .body(ApiResponse.error(
-                        "Supabase PostgreSQL database is not configured or unreachable. Configure DATABASE_URL, DATABASE_USERNAME, and DATABASE_PASSWORD to store and authenticate live data."));
+                        "PostgreSQL database is not configured or unreachable. Configure DATABASE_URL, DATABASE_USERNAME, and DATABASE_PASSWORD to store and authenticate live data."));
     }
 
     @ExceptionHandler(AccessDeniedException.class)

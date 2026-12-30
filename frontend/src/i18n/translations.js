@@ -67,7 +67,7 @@ export const translations = {
       creatingAccount: 'Creating Account...',
       alreadyHaveAccount: 'Already have an account?',
       dbNotConfigured:
-        'Local database is not configured (DATABASE_URL unset). Configure Supabase PostgreSQL in .env to register and sign in.',
+        'Local database is not configured (DATABASE_URL unset). Configure PostgreSQL in .env to register and sign in.',
     },
     nearby: {
       titleSuffix: 'Incident Map',
@@ -152,7 +152,7 @@ export const translations = {
       creatingAccount: 'ఖాతా సృష్టించబడుతోంది...',
       alreadyHaveAccount: 'ఇప్పటికే ఖాతా ఉందా?',
       dbNotConfigured:
-        'స్థానిక డేటాబేస్ కనెక్ట్ కాలేదు (DATABASE_URL సెట్ కాలేదు). నమోదు & లాగిన్ కోసం .env లో Supabase PostgreSQL ను కనెక్ట్ చేయండి.',
+        'స్థానిక డేటాబేస్ కనెక్ట్ కాలేదు (DATABASE_URL సెట్ కాలేదు). నమోదు & లాగిన్ కోసం .env లో PostgreSQL ను కనెక్ట్ చేయండి.',
     },
     nearby: {
       titleSuffix: 'సంఘటనల మ్యాప్',
@@ -237,7 +237,7 @@ export const translations = {
       creatingAccount: 'खाता बनाया जा रहा है...',
       alreadyHaveAccount: 'क्या पहले से खाता है?',
       dbNotConfigured:
-        'स्थानीय डेटाबेस कनेक्ट नहीं है (DATABASE_URL सेट नहीं है)। लाइव पंजीकरण और लॉगिन के लिए .env में Supabase PostgreSQL कॉन्फ़िगर करें।',
+        'स्थानीय डेटाबेस कनेक्ट नहीं है (DATABASE_URL सेट नहीं है)। लाइव पंजीकरण और लॉगिन के लिए .env में PostgreSQL कॉन्फ़िगर करें।',
     },
     nearby: {
       titleSuffix: 'घटना मानचित्र',

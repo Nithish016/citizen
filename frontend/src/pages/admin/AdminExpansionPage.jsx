@@ -159,7 +159,7 @@ export default function AdminExpansionPage() {
           <Globe2 className="w-6 h-6 text-cyan-400" /> India Multi-City Expansion Readiness
         </h1>
         <p className="text-sm text-slate-400 mt-1">
-          Scope: <span className="font-mono text-cyan-300">{data?.scope || user?.cityId || 'hyd-in'}</span> — prerequisite verification from real Supabase PostgreSQL city, ward, department, and staff tables.
+          Scope: <span className="font-mono text-cyan-300">{data?.scope || user?.cityId || 'hyd-in'}</span> — prerequisite verification from real PostgreSQL city, ward, department, and staff tables.
         </p>
       </div>
 

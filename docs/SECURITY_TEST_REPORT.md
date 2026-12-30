@@ -19,6 +19,6 @@
 
 ## 2. Checks Pending Hosted Provisioning (Honestly Unexecuted Locally)
 
-1. **Staging Snapshot Backup Restoration Drill (`DISASTER_RECOVERY.md`):** Requires provisioned Supabase PostgreSQL staging cluster and `DATABASE_URL` to execute full snapshot restore verification cleanly outside this local sandbox.
+1. **Staging Snapshot Backup Restoration Drill (`DISASTER_RECOVERY.md`):** Requires provisioned Managed PostgreSQL staging cluster and `DATABASE_URL` to execute full snapshot restore verification cleanly outside this local sandbox.
 2. **Online Dependency Advisory Scan:** Run `npm audit --omit=dev` and OWASP Dependency-Check / Snyk in GitHub Actions CI where external package registries and NVD feeds are reachable.
 3. **Production TLS & HSTS Verification:** `Strict-Transport-Security` applies over live HTTPS (`Render` / reverse proxy) and should be re-verified against deployed staging/production URLs.

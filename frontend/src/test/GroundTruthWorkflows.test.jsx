@@ -241,7 +241,7 @@ vi.mock('../services/adminService', () => ({
         },
       ],
       scalabilityAssessment: {
-        architectureStyle: 'Modular Monolith (Java 21 Spring Boot + Supabase PostgreSQL)',
+        architectureStyle: 'Modular Monolith (Java 21 Spring Boot + PostgreSQL)',
         microservicesRationale: 'Avoids distributed latency until load metrics justify service extraction.',
         publicCachingEnabled: true,
         cachedRegions: ['cities', 'cityWards', 'publicCityStats'],

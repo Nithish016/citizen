@@ -1,9 +1,6 @@
--- GroundTruth AI - Supabase PostgreSQL Schema
--- Operational schema for 25 tables on PostgreSQL 17.
--- Row Level Security (RLS) is enabled and direct anon/authenticated PostgREST access
--- is revoked so all citizen/authority/admin operations pass through Spring Boot RBAC & city isolation.
-
-CREATE EXTENSION IF NOT EXISTS postgis WITH SCHEMA extensions;
+-- GroundTruth AI - PostgreSQL Schema
+-- Operational schema for 25 tables on PostgreSQL.
+-- All citizen/authority/admin operations pass through Spring Boot RBAC & city isolation.
 
 CREATE TABLE IF NOT EXISTS public.users (
     id VARCHAR(64) PRIMARY KEY,
@@ -466,22 +463,4 @@ CREATE TABLE IF NOT EXISTS public.roadmap_items (
 );
 CREATE INDEX IF NOT EXISTS idx_roadmap_visible ON public.roadmap_items (public_visible, updated_at DESC);
 
--- Enable Row Level Security across all exposed public tables and revoke PostgREST Data API access
--- so all traffic enforces Spring Boot authentication, RBAC, and city-level isolation.
-DO $$
-DECLARE
-    tbl text;
-BEGIN
-    FOREACH tbl IN ARRAY ARRAY[
-        'users','cities','wards','departments','incidents','reports','evidence',
-        'incident_updates','notifications','ai_analyses','duplicate_suggestions',
-        'incident_reviews','audit_logs','community_feedback','privacy_requests',
-        'pilot_campaigns','improvement_tasks','partner_organizations',
-        'volunteer_profiles','volunteer_tasks','incident_comments',
-        'incident_subscriptions','developer_api_keys','webhook_subscriptions','roadmap_items'
-    ]
-    LOOP
-        EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY;', tbl);
-        EXECUTE format('REVOKE ALL ON TABLE public.%I FROM anon, authenticated;', tbl);
-    END LOOP;
-END $$;
+-- Index and schema verification complete.

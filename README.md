@@ -13,7 +13,7 @@ An AI-powered citizen civic issue reporting, Evidence Fusion, and civic intellig
 - **Frontend (`frontend/`):** React 18, Vite, Tailwind CSS, React Router, Axios, Lucide React, Recharts, Leaflet + React Leaflet (`leaflet.markercluster`), PWA Service Worker & Offline Fallback.
 - **Backend (`backend/`):** Java 21, Spring Boot 3.5, Spring Security + JWT (BCrypt password hashing, RBAC, city-scoped isolation, rate limiting), Spring Data JPA, Jakarta Bean Validation, Spring Actuator.
 - **Database:**
-  - **Production / Staging:** **Supabase PostgreSQL 17** (`jdbc:postgresql://...`) with Row Level Security (`RLS`) enabled on all 25 tables ([`supabase_schema.sql`](backend/src/main/resources/db/supabase_schema.sql)) and bounding-box + Haversine geospatial queries.
+  - **Production / Staging:** **Managed PostgreSQL** (`Aiven PostgreSQL`, `jdbc:postgresql://...`) initialized automatically via Hibernate (`JPA_DDL_AUTO=update`) or [`postgres_schema.sql`](backend/src/main/resources/db/postgres_schema.sql) with bounding-box + Haversine geospatial queries.
   - **Local Development:** Zero-config persistent file-backed **H2 (PostgreSQL compatibility mode)** at `backend/data/groundtruth_ai` when `DATABASE_URL` is unset.
 - **Maps:** Leaflet + OpenStreetMap-compatible tile provider (configurable via `VITE_MAP_TILE_URL` — no Google Maps dependency).
 - **Evidence Storage:** EXIF-stripping JPEG sanitizer with configurable Cloudinary (`cloudinary`) or local private disk (`placeholder`) storage.
@@ -52,7 +52,7 @@ Existing **/admin/intelligence** and **/admin/hotspots** continue to provide pre
 cd backend
 .\mvnw.cmd spring-boot:run -Dspring-boot.run.arguments="--server.port=8082 --app.cors.allowed-origins=http://localhost:5174,http://127.0.0.1:5174"
 ```
-> By default in `dev`, Spring Boot automatically creates and uses a persistent PostgreSQL-mode database at `backend/data/groundtruth_ai` and seeds 6 Indian cities (`hyd-in`, `blr-in`, `che-in`, `mum-in`, `del-in`, `pun-in`). To connect directly to Supabase PostgreSQL locally, set `DATABASE_URL`, `DATABASE_USERNAME`, and `DATABASE_PASSWORD` in `.env` (never committed to Git).
+> By default in `dev`, Spring Boot automatically creates and uses a persistent PostgreSQL-mode database at `backend/data/groundtruth_ai` and seeds 6 Indian cities (`hyd-in`, `blr-in`, `che-in`, `mum-in`, `del-in`, `pun-in`). To connect directly to managed PostgreSQL locally, set `DATABASE_URL`, `DATABASE_USERNAME`, and `DATABASE_PASSWORD` in `.env` (never committed to Git).
 
 ### 2. Run Frontend (`http://127.0.0.1:5174/`)
 ```powershell
@@ -77,19 +77,19 @@ npm run build
 
 ---
 
-## Production Deployment Guide (Supabase + Render)
+## Production Deployment Guide (Aiven PostgreSQL + Render)
 
-GroundTruth AI deploys both the **Backend Docker Web Service (`groundtruth-ai-api`)** and the **Frontend Static Site (`groundtruth-ai-web`)** together on **Render** using [`render.yaml`](render.yaml).
+GroundTruth AI deploys both the **Backend Docker Web Service (`groundtruth-ai-api`)** and the **Frontend Static Site (`groundtruth-ai-web`)** together on **Render** using [`render.yaml`](render.yaml), backed by **Managed PostgreSQL (Aiven PostgreSQL)**.
 
 Follow these steps in order so **login, registration, interactive Leaflet maps, geolocation, image uploads, and analytics** all work immediately after deploying.
 
-### Step 1: Supabase PostgreSQL Database
-1. Create a Supabase project (or use an existing project in `ap-south-1` Mumbai).
-2. Run [`backend/src/main/resources/db/supabase_schema.sql`](backend/src/main/resources/db/supabase_schema.sql) in the Supabase SQL Editor (creates all 25 tables, composite indexes, `postgis` extension, and enables `RLS` with Data API access revoked so all traffic goes through Spring Boot RBAC).
-3. In **Connect -> Method: Session pooler** (`port 5432` — IPv4-compatible for Render), copy your connection details:
-   - `DATABASE_URL`: `jdbc:postgresql://<session-pooler-host>:5432/postgres?sslmode=require`
-   - `DATABASE_USERNAME`: `postgres.<project-ref>`
-   - `DATABASE_PASSWORD`: `<your-supabase-db-password>`
+### Step 1: Managed PostgreSQL Database (Aiven)
+1. Provision a free PostgreSQL 18 service (for example `groundtruth-pg` in `do-sgp` Singapore via [Aiven Console](https://console.aiven.io)).
+2. Spring Boot automatically initializes all 25 tables on first startup when `JPA_DDL_AUTO=update` is set (and [`backend/src/main/resources/db/postgres_schema.sql`](backend/src/main/resources/db/postgres_schema.sql) provides the portable PostgreSQL DDL).
+3. Copy your PostgreSQL connection details from Aiven **Overview / Connection information**:
+   - `DATABASE_URL`: `jdbc:postgresql://<aiven-host>:<port>/<database>?sslmode=require`
+   - `DATABASE_USERNAME`: `<aiven-user>` *(e.g., `avnadmin`)*
+   - `DATABASE_PASSWORD`: `<your-postgres-password>`
 
 ### Step 2: Deploy Backend & Frontend Together on Render (Blueprint)
 1. In Render Dashboard, click **New -> Blueprint**, connect `https://github.com/Nithish016/groundtruthai`, and select branch `main`.
@@ -99,9 +99,9 @@ Follow these steps in order so **login, registration, interactive Leaflet maps, 
 3. Fill in the prompted `sync: false` environment variables on **`groundtruth-ai-api`**:
    | Variable | Value |
    | --- | --- |
-   | `DATABASE_URL` | `jdbc:postgresql://<pooler-host>:5432/postgres?sslmode=require` |
-   | `DATABASE_USERNAME` | `postgres.<project-ref>` |
-   | `DATABASE_PASSWORD` | `<your-supabase-db-password>` |
+   | `DATABASE_URL` | `jdbc:postgresql://<aiven-host>:<port>/<database>?sslmode=require` |
+   | `DATABASE_USERNAME` | `<aiven-user>` |
+   | `DATABASE_PASSWORD` | `<your-postgres-password>` |
    | `JWT_SECRET` | Strong random secret (`>= 32` characters) |
    | `CORS_ALLOWED_ORIGINS` | Your Render Static Site URL, e.g. `https://groundtruth-ai-web.onrender.com` (no trailing slash; comma-separated for multiple domains) |
 4. Optional integrations (safe defaults `placeholder` are already set in `render.yaml` so reporting & auth work out of the box):

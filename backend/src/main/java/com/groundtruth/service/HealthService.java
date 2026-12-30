@@ -35,12 +35,12 @@ public class HealthService {
         Map<String, Object> dbStatus = new LinkedHashMap<>();
         dbStatus.put("configured", dbConfigured);
         dbStatus.put("provider", dbUrl.startsWith("jdbc:postgresql://")
-                ? "Supabase PostgreSQL"
+                ? "PostgreSQL"
                 : "Local PostgreSQL-Mode (H2)");
 
         if (!dbConfigured) {
             dbStatus.put("status", "NOT_CONFIGURED");
-            dbStatus.put("detail", "Set DATABASE_URL to connect to Supabase PostgreSQL.");
+            dbStatus.put("detail", "Set DATABASE_URL to connect to PostgreSQL.");
         } else {
             try {
                 Integer ok = jdbcTemplate.queryForObject("SELECT 1", Integer.class);
@@ -56,7 +56,7 @@ public class HealthService {
                         }
                         String product = conn.getMetaData().getDatabaseProductName();
                         if (product != null && product.toLowerCase().contains("postgres")) {
-                            dbStatus.put("provider", "Supabase PostgreSQL");
+                            dbStatus.put("provider", "PostgreSQL");
                         }
                     }
                 }

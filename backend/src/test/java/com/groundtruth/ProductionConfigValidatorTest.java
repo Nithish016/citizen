@@ -28,7 +28,7 @@ class ProductionConfigValidatorTest {
         ProductionConfigValidator missingDb = new ProductionConfigValidator(props, env);
         assertThrows(IllegalStateException.class, missingDb::validate);
 
-        env.setProperty("app.db-url-provided", "jdbc:postgresql://aws-0-ap-south-1.pooler.supabase.com:5432/postgres?sslmode=require");
+        env.setProperty("app.db-url-provided", "jdbc:postgresql://groundtruth-pg-example.aivencloud.com:12345/defaultdb?sslmode=require");
         ProductionConfigValidator weakJwt = new ProductionConfigValidator(props, env);
         assertThrows(IllegalStateException.class, weakJwt::validate);
 
@@ -45,7 +45,7 @@ class ProductionConfigValidatorTest {
         props.getCors().setAllowedOrigins(List.of("https://groundtruth-ai-web.onrender.com"));
 
         MockEnvironment env = new MockEnvironment()
-                .withProperty("app.db-url-provided", "jdbc:postgresql://aws-0-ap-south-1.pooler.supabase.com:5432/postgres?sslmode=require");
+                .withProperty("app.db-url-provided", "jdbc:postgresql://groundtruth-pg-example.aivencloud.com:12345/defaultdb?sslmode=require");
 
         ProductionConfigValidator validator = new ProductionConfigValidator(props, env);
         assertDoesNotThrow(validator::validate);

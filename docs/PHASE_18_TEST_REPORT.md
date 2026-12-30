@@ -1,7 +1,7 @@
 # GroundTruth AI — Phase 18 Test & Validation Report
 
 **Scope:** Phase 18 (Advanced AI Intelligence, Emerging Pattern Detection, Hotspot Analytics, Statistical Forecasting, Reviewer Decision Support, Model Drift & Rollback, Multi-City Isolation)  
-**Product Scope:** Web Application Only (React + Vite, Java 21 + Spring Boot, Supabase PostgreSQL, Leaflet OSM-compatible mapping).
+**Product Scope:** Web Application Only (React + Vite, Java 21 + Spring Boot, Managed PostgreSQL, Leaflet OSM-compatible mapping).
 
 ---
 
@@ -30,4 +30,4 @@
 
 - **Statistical Baseline Only:** Current forecasts rely solely on platform timestamped reports and ~450m spatial cells; external municipal interventions, rainfall, roadworks, and festival schedules are not modeled.
 - **Experimental Forecasting Gate:** Predictive indicators remain scoped strictly to authorized reviewer/admin consoles and must not be exposed on public citizen dashboards without explicit operational approval and sufficient city-level pilot history.
-- **Live Cloud PostgreSQL Load Benchmark:** Production-scale query latency benchmarks depend on provisioning live Supabase PostgreSQL (`DATABASE_URL`) and accumulating multi-week citizen traffic in Hyderabad.
+- **Live Cloud PostgreSQL Load Benchmark:** Production-scale query latency benchmarks depend on provisioning live Managed PostgreSQL (`DATABASE_URL`) and accumulating multi-week citizen traffic in Hyderabad.

@@ -215,8 +215,8 @@ export default function AdminPilotOpsPage() {
     try {
       await recordBackupVerification({
         cityId: activeCityId,
-        provider: 'Supabase PostgreSQL',
-        snapshotReference: backupRef || 'manual-supabase-check',
+        provider: 'Managed PostgreSQL',
+        snapshotReference: backupRef || 'manual-pg-check',
       });
       setBackupRef('');
       setNotice('Backup verification recorded in audit logs.');
@@ -673,7 +673,7 @@ export default function AdminPilotOpsPage() {
               type="text"
               value={backupRef}
               onChange={(e) => setBackupRef(e.target.value)}
-              placeholder="Supabase Snapshot ID / Verification ref"
+              placeholder="PostgreSQL Snapshot ID / Verification ref"
               className="input-field text-xs"
             />
             <button type="submit" className="px-4 py-2 rounded-xl bg-navy-800 border border-slate-700 text-teal-200 font-medium">

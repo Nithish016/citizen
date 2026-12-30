@@ -161,7 +161,7 @@ public class MonitoringService {
             alerts.add(Map.of(
                     "code", "DATABASE_NOT_CONFIGURED",
                     "severity", "HIGH",
-                    "message", "DATABASE_URL (Supabase PostgreSQL) is not configured in the current environment."
+                    "message", "DATABASE_URL (PostgreSQL) is not configured in the current environment."
             ));
         }
         if (!appProperties.getAi().isConfigured()) {

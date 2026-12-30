@@ -1,6 +1,6 @@
 # GroundTruth AI — Citizen Privacy & Personal Data Inventory
 
-**Scope:** Supabase PostgreSQL collections, media storage, telemetry logs, and public API responses across GroundTruth AI.  
+**Scope:** Managed PostgreSQL collections, media storage, telemetry logs, and public API responses across GroundTruth AI.  
 **Notice:** This technical inventory supports privacy reviews and DPDP readiness assessments; it does not constitute formal legal advice.
 
 ---

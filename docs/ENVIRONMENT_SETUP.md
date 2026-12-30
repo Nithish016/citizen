@@ -5,7 +5,7 @@ Never share databases, JWT signing keys, or storage credentials between Local, S
 | Parameter | Local Development | Staging (`staging` profile) | Production (`prod` profile) |
 | :--- | :--- | :--- | :--- |
 | Spring Profile | `default` (`dev`) | `staging` (`application-staging.properties`) | `prod` (`application-prod.properties`) |
-| Database (`DATABASE_URL`) | Persistent H2 PostgreSQL-mode (`./data/groundtruth_ai`) or local Supabase | Isolated Supabase PostgreSQL staging project (`jdbc:postgresql://...`) | Dedicated Supabase PostgreSQL production project (`jdbc:postgresql://...`) |
+| Database (`DATABASE_URL`) | Persistent H2 PostgreSQL-mode (`./data/groundtruth_ai`) or local PostgreSQL | Isolated staging PostgreSQL database (`jdbc:postgresql://...`) | Dedicated production PostgreSQL database (`jdbc:postgresql://...`) |
 | Frontend Env Template | `frontend/.env.example` | `frontend/.env.staging.example` | `frontend/.env.production.example` |
 | `JWT_SECRET` | Dev fallback allowed | Unique 256-bit staging secret | Unique 256-bit production secret |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:5174` / `5173` | Staging Render Static Site origin(s) | Approved production Render Static Site domain(s) only |

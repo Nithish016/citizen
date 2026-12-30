@@ -29,7 +29,7 @@ public class ProductionConfigValidator implements InitializingBean {
     public void validate() {
         String dbUrl = environment.getProperty("app.db-url-provided", "");
         if (dbUrl.isBlank() || !dbUrl.startsWith("jdbc:postgresql://")) {
-            throw new IllegalStateException("Production startup blocked: valid Supabase PostgreSQL DATABASE_URL (jdbc:postgresql://...) is required.");
+            throw new IllegalStateException("Production startup blocked: valid PostgreSQL DATABASE_URL (jdbc:postgresql://...) is required.");
         }
 
         String jwtSecret = appProperties.getJwt().getSecret();

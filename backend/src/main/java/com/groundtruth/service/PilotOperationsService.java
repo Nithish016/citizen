@@ -748,8 +748,8 @@ public class PilotOperationsService {
     public AuditLog recordBackupVerification(String cityId, String provider, String snapshotReference, UserPrincipal actor) {
         String effectiveCity = cityAccessValidator.resolveEffectiveCityId(actor, cityId);
         return auditLogService.record(effectiveCity, actor, "BACKUP_VERIFIED",
-                "DatabaseBackup", snapshotReference != null ? snapshotReference.trim() : "supabase-snapshot",
-                Map.of("provider", provider != null ? provider.trim() : "Supabase PostgreSQL", "verifiedAt", Instant.now().toString()));
+                "DatabaseBackup", snapshotReference != null ? snapshotReference.trim() : "pg-snapshot",
+                Map.of("provider", provider != null ? provider.trim() : "Managed PostgreSQL", "verifiedAt", Instant.now().toString()));
     }
 
     private boolean isDeletedOrInvalid(Report r) {

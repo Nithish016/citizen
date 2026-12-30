@@ -1,7 +1,7 @@
 # GroundTruth AI — Final System Audit (Phase 20)
 
 **Product:** GroundTruth AI — *"From Citizen Voices to Verified Ground Reality."*  
-**Target:** Web Application Only (React + Vite + Tailwind CSS, Java 21 + Spring Boot, Supabase PostgreSQL, Leaflet + OSM-compatible tiles).
+**Target:** Web Application Only (React + Vite + Tailwind CSS, Java 21 + Spring Boot, Managed PostgreSQL, Leaflet + OSM-compatible tiles).
 
 ---
 
@@ -9,7 +9,7 @@
 
 - **Frontend (`frontend/src/`):** 33 routed pages (`App.jsx` with `React.lazy` code splitting), modular Axios service wrappers (`api.js`, `reportService.js`, `incidentService.js`, `adminService.js`, `pilotService.js`, `intelligenceService.js`, `growthService.js`, `publicService.js`), EN/TE + 6 Indian regional language translation dictionaries (`translations.js`), Leaflet clustering/heatmap components (`IncidentMap.jsx`), and PWA/SEO manifest + offline shell (`frontend/public/`).
 - **Backend (`backend/src/main/java/com/groundtruth/`):** 16 REST controllers versioned cleanly under `/api/v1/*`, Spring Security filter chain (`RateLimitingFilter`, `JwtAuthenticationFilter`), modular monolith service layer (`AuthService`, `ReportService`, `IncidentService`, `AIAnalysisService`, `DuplicateDetectionService`, `EvidenceFusionService`, `PriorityScoringService`, `AuthorityReviewService`, `PilotOperationsService`, `PilotEvaluationService`, `CivicIntelligenceService`, `PredictiveDecisionSupportService`, `MultiCityExpansionService`, `StorageService`, `MonitoringService`, `AuditLogService`), and 25 Spring Data JPA (PostgreSQL) repositories.
-- **Database (`supabase_schema.sql`):** Automated `PostgreSQL bounding-box & Haversine` GeoJSON `[longitude, latitude]`, unique code, and `cityId`-scoped index definitions applied when `DATABASE_URL` is present (`auto-index-creation=false` in properties).
+- **Database (`postgres_schema.sql`):** Automated `PostgreSQL bounding-box & Haversine` GeoJSON `[longitude, latitude]`, unique code, and `cityId`-scoped index definitions applied when `DATABASE_URL` is present (`auto-index-creation=false` in properties).
 
 ---
 

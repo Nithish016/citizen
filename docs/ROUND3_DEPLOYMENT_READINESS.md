@@ -3,7 +3,7 @@
 ## Verified repository configuration
 
 - The frontend dependency lockfile includes packages that require Node.js 22.22.2 or newer. Use Node.js 22.22.2 locally and in CI.
-- The backend production database is PostgreSQL on Supabase. The backend must receive `DATABASE_URL`, `DATABASE_USERNAME`, and `DATABASE_PASSWORD` as Render environment variables.
+- The backend production database is Managed PostgreSQL. The backend must receive `DATABASE_URL`, `DATABASE_USERNAME`, and `DATABASE_PASSWORD` as Render environment variables.
 - Keep `JWT_SECRET`, database credentials, AI provider keys, and Cloudinary credentials in the hosting provider's secret environment settings. Never commit them or put them in Vite `VITE_*` variables.
 - The Render Blueprint defaults `AI_PROVIDER=placeholder` and `IMAGE_STORAGE_PROVIDER=placeholder`. This allows the application to start without external credentials, but it does not provide real AI image classification or durable cloud image storage. Configure `AI_PROVIDER=gemini` (or `openai`) with a valid server-side `AI_API_KEY` and configure Cloudinary before presenting those integrations as enabled.
 
@@ -20,4 +20,4 @@
 
 ## Items that require owner credentials or live hosting access
 
-The repository alone cannot provision a Supabase project, Render services, AI API key, or Cloudinary account. These must be configured by the project owner. Do not claim production deployment, live AI classification, or cloud evidence storage until the checks above pass.
+The repository alone cannot provision a Managed PostgreSQL project, Render services, AI API key, or Cloudinary account. These must be configured by the project owner. Do not claim production deployment, live AI classification, or cloud evidence storage until the checks above pass.

@@ -1,6 +1,6 @@
 # GroundTruth AI — Comprehensive Security Audit (Phase 19)
 
-**Scope:** GroundTruth AI Web Application (`frontend/` React + Vite, `backend/` Java 21 + Spring Boot, Supabase PostgreSQL, Leaflet OSM-compatible mapping).  
+**Scope:** GroundTruth AI Web Application (`frontend/` React + Vite, `backend/` Java 21 + Spring Boot, Managed PostgreSQL, Leaflet OSM-compatible mapping).  
 **Important Rule:** No legal certification or full external penetration test approval is claimed; remaining cloud-environment checks are explicitly listed below.
 
 ---

@@ -1,7 +1,7 @@
 # GroundTruth AI — Hyderabad Launch Runbook
 
 **Product:** GroundTruth AI (*"From Citizen Voices to Verified Ground Reality."*)  
-**Scope:** Production Web Application Only (React + Vite frontend, Java 21 + Spring Boot backend, Supabase PostgreSQL, Leaflet + OSM-compatible tile provider)  
+**Scope:** Production Web Application Only (React + Vite frontend, Java 21 + Spring Boot backend, Managed PostgreSQL, Leaflet + OSM-compatible tile provider)  
 **Primary Launch City:** Hyderabad, Telangana, India (`cityId = "hyd-in"`)
 
 ---
@@ -30,7 +30,7 @@ Configure secrets strictly in Render Environment Variables (frontend public keys
 ### Backend (`SPRING_PROFILES_ACTIVE=prod`)
 | Variable | Purpose | Production Requirement |
 | :--- | :--- | :--- |
-| `DATABASE_URL` | Supabase PostgreSQL SRV string | Dedicated least-privilege production user + IP allowlist; TLS required |
+| `DATABASE_URL` | Managed PostgreSQL SRV string | Dedicated least-privilege production user + IP allowlist; TLS required |
 | `JWT_SECRET` | HS256/HS512 signing key | >= 256-bit cryptographically random secret (never dev fallback) |
 | `CORS_ALLOWED_ORIGINS` | Explicit frontend origin(s) | Exact production Render Static Site HTTPS origin(s), e.g. `https://groundtruth-ai-web.onrender.com` |
 | `APP_ENV` | Environment identifier | `prod` |
@@ -54,10 +54,10 @@ Configure secrets strictly in Render Environment Variables (frontend public keys
 ## 3. Pre-Launch Steps & Administrator Provisioning
 
 1. **Verify Legal Sign-Off:** Obtain qualified legal counsel approval for the draft Privacy Policy and Terms of Use displayed on `/transparency` (Indian DPDP Act readiness, retention schedule, citizen consent wording). Remove the pre-launch draft notice only after approval.
-2. **Verify Supabase PostgreSQL & Indexes:** Run index and RLS verification (`backend/src/main/resources/db/supabase_schema.sql`; verify bounding-box coordinates and city-scoped compound indexes per `docs/DEPLOYMENT.md`).
+2. **Verify Managed PostgreSQL & Indexes:** Run index and RLS verification (`backend/src/main/resources/db/postgres_schema.sql`; verify bounding-box coordinates and city-scoped compound indexes per `docs/DEPLOYMENT.md`).
 3. **Provision Initial Hyderabad Admin & Reviewers:**
    - Register designated operator accounts via `/register` (always defaults to `CITIZEN`).
-   - Promote initial `PLATFORM_ADMIN` / `CITY_ADMIN` (`hyd-in`) / `REVIEWER` (`hyd-in`) strictly via controlled Supabase PostgreSQL admin update or existing `PLATFORM_ADMIN` via `Admin -> Users & Departments` (`/api/v1/admin/users/{id}/role`). Never ship default passwords.
+   - Promote initial `PLATFORM_ADMIN` / `CITY_ADMIN` (`hyd-in`) / `REVIEWER` (`hyd-in`) strictly via controlled Managed PostgreSQL admin update or existing `PLATFORM_ADMIN` via `Admin -> Users & Departments` (`/api/v1/admin/users/{id}/role`). Never ship default passwords.
 4. **Configure Pilot Scope (Admin -> Pilot Ops `/admin/pilot`):**
    - Upload/register verified ward boundaries and ward IDs.
    - Set pilot start/end dates and reviewer assignments.

@@ -18,5 +18,5 @@
 ## 2. Explicit Remaining Security & Legal Risks
 
 1. **Offline Package Vulnerability Scan:** Online `npm audit --omit=dev` could not reach `registry.npmjs.org` inside the offline sandbox; must run cleanly in GitHub Actions CI before release.
-2. **External Penetration Testing & Staging Supabase TLS Audit:** Third-party pentest, Supabase connection security confirmation, and HTTPS HSTS validation remain pending live cloud provisioning.
+2. **External Penetration Testing & Staging Managed PostgreSQL TLS Audit:** Third-party pentest, Managed PostgreSQL connection security confirmation, and HTTPS HSTS validation remain pending live cloud provisioning.
 3. **DPDP Legal Sign-Off Pending:** Draft Privacy Policy & Terms notices require qualified Indian legal counsel review before removing draft warnings.

@@ -2,9 +2,9 @@
 
 ## Pre-Release Verification
 1. **CI Green:** `ci.yml` passes all backend JUnit/MockMvc tests (`54/54`), frontend Vitest workflow tests (`15/15`), `npm audit`, and production bundle secret scan.
-2. **Non-Destructive DB Compatibility:** Confirm no destructive table drops or schema-breaking renames exist; verify `supabase_schema.sql` RLS rules and composite/geospatial indexes on staging.
+2. **Non-Destructive DB Compatibility:** Confirm no destructive table drops or schema-breaking renames exist; verify `postgres_schema.sql` RLS rules and composite/geospatial indexes on staging.
 3. **Staging Verification:** Confirm `/api/v1/health/ready` returns `HTTP 200` on staging (`SPRING_PROFILES_ACTIVE=staging`).
-4. **Backup Taken:** Confirm latest Supabase PostgreSQL backup/snapshot is valid prior to merge.
+4. **Backup Taken:** Confirm latest Managed PostgreSQL backup/snapshot is valid prior to merge.
 5. **Environment Separation:** Verify `JWT_SECRET`, `DATABASE_URL`, `DATABASE_PASSWORD`, and `CORS_ALLOWED_ORIGINS` are distinct from staging.
 
 ## Post-Release Verification

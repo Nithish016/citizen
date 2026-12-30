@@ -6,14 +6,14 @@ export default function SystemHealthPage() {
   const { health, config, loading, error, refreshStatus } = useHealthStatus();
 
   if (loading && !health) {
-    return <LoadingState message="Fetching live backend and Supabase PostgreSQL diagnostics..." />;
+    return <LoadingState message="Fetching live backend and PostgreSQL diagnostics..." />;
   }
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-2xl font-bold text-white">
-          System &amp; Supabase PostgreSQL Health
+          System &amp; PostgreSQL Health
         </h1>
         <p className="text-sm text-slate-400 mt-1">
           Live JSON telemetry returned by <code className="text-cyan-300">GET /api/v1/health</code> and <code className="text-cyan-300">GET /api/v1/meta/config</code>.

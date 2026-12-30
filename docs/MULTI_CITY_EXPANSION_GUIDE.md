@@ -1,7 +1,7 @@
 # GroundTruth AI — India-Wide Multi-City Expansion Guide
 
 **Launch Strategy:** Hyderabad-first (`hyd-in`), expanding across Indian cities (`blr-in`, `che-in`, `mum-in`, `del-in`, `pun-in`, and newly onboarded cities) via configuration without rewriting core backend logic.  
-**Product Scope:** Web Application Only (React + Vite, Java 21 + Spring Boot modular monolith, Supabase PostgreSQL, Leaflet OSM-compatible mapping).
+**Product Scope:** Web Application Only (React + Vite, Java 21 + Spring Boot modular monolith, Managed PostgreSQL, Leaflet OSM-compatible mapping).
 
 ---
 
@@ -36,7 +36,7 @@
 ## 4. Scalability Evaluation (Modular Monolith)
 
 - **Why Modular Monolith Remains Appropriate:** Keeping authentication, citizen reporting, Evidence Fusion, AI intelligence, multi-city configuration, analytics, and expansion modules inside a single Spring Boot application avoids cross-service network serialization and operational sprawl until actual city traffic justifies service extraction.
-- **Database Indexing (`supabase_schema.sql`):** `PostgreSQL bounding-box & Haversine` geospatial indexes plus `cityId` indexes and compound `(cityId, code)` / `(cityId, category)` indexes handle bounded city queries cleanly.
+- **Database Indexing (`postgres_schema.sql`):** `PostgreSQL bounding-box & Haversine` geospatial indexes plus `cityId` indexes and compound `(cityId, code)` / `(cityId, category)` indexes handle bounded city queries cleanly.
 - **Caching & Bounded Queries:**
   - Public, non-sensitive lookups (`cities`, `cityWards`, `publicCityStats`) use Spring `@Cacheable` with explicit `@CacheEvict` on admin updates.
   - Private/citizen-scoped queries are never cached in shared caches.

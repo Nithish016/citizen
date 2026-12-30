@@ -3,31 +3,32 @@
 ## Architecture Overview
 - **Frontend**: Render Static Site (`frontend/` via `render.yaml` — React 18 + Vite + Tailwind CSS + React Leaflet)
 - **Backend**: Render Managed Web Service via Docker (`backend/Dockerfile` — Java 21 + Spring Boot 3.5 + Spring Data JPA)
-- **Database**: Supabase PostgreSQL 17 (`ap-south-1` Mumbai Session Pooler recommended for IPv4 cloud hosting & Hyderabad latency; local `dev` falls back automatically to persistent H2 PostgreSQL-mode `./data/groundtruth_ai`)
+- **Database**: Managed PostgreSQL (e.g., Aiven PostgreSQL `do-sgp` Singapore; local `dev` falls back automatically to persistent H2 PostgreSQL-mode `./data/groundtruth_ai`)
 - **Object Storage**: Cloudinary (EXIF-stripped public-safe sanitized uploads + authenticated private originals) or local private disk (`placeholder`)
 - **Maps**: Leaflet + configurable OSM-compatible tile provider (OpenStreetMap, MapTiler, Geoapify, Protomaps, or self-hosted tiles — no Google Maps)
 
 ---
 
-## 1. Supabase PostgreSQL Setup
-1. Open your Supabase project (e.g., `ap-south-1` Mumbai) and run [`backend/src/main/resources/db/supabase_schema.sql`](file:///c:/Users/gubba/Downloads/citizen%20app/backend/src/main/resources/db/supabase_schema.sql) in the SQL Editor (or let `JPA_DDL_AUTO=update` sync tables and run the RLS/index blocks from `supabase_schema.sql`).
-2. Under **Connect → Method: Session pooler** (`port 5432` — IPv4-compatible for Render), copy:
-   - `DATABASE_URL=jdbc:postgresql://<session-pooler-host>:5432/postgres?sslmode=require`
-   - `DATABASE_USERNAME=postgres.<project-ref>`
-   - `DATABASE_PASSWORD=<your-supabase-db-password>`
-3. Refer to [BACKUP_AND_RECOVERY.md](file:///c:/Users/gubba/Downloads/citizen%20app/docs/BACKUP_AND_RECOVERY.md) for backup verification & restore runbooks.
+## 1. Managed PostgreSQL Setup (Aiven)
+1. Provision a PostgreSQL 18 instance (for example `groundtruth-pg` in `do-sgp` Singapore on [Aiven Console](https://console.aiven.io)).
+2. With `JPA_DDL_AUTO=update`, Spring Boot automatically initializes all 25 tables on first boot (`backend/src/main/resources/db/postgres_schema.sql` also contains the full portable schema & indexes).
+3. Copy your PostgreSQL credentials from Aiven Console → **Overview / Connection information**:
+   - `DATABASE_URL=jdbc:postgresql://<aiven-host>:<port>/<database>?sslmode=require`
+   - `DATABASE_USERNAME=<aiven-user>` *(e.g., `avnadmin`)*
+   - `DATABASE_PASSWORD=<your-postgres-password>`
+4. Refer to [BACKUP_AND_RECOVERY.md](file:///c:/Users/gubba/Downloads/citizen%20app/docs/BACKUP_AND_RECOVERY.md) for backup verification & restore runbooks.
 
 ---
 
 ## 2. Backend Deployment (Render)
 1. Connect your GitHub repository to Render using the root [render.yaml](file:///c:/Users/gubba/Downloads/citizen%20app/render.yaml) Blueprint (or create a Docker Web Service pointing to `backend/Dockerfile` with `backend/` as Docker build context).
 2. Set `healthCheckPath` to `/api/v1/health/ready` (also exposes `/api/v1/health` and `/api/v1/health/live`).
-3. Configure required environment variables in Render Dashboard (`staging` and `prod` environments MUST use separate Supabase databases and separate `JWT_SECRET` keys; Render injects `PORT` dynamically and Spring Boot binds to `0.0.0.0:${PORT}`):
+3. Configure required environment variables in Render Dashboard (`staging` and `prod` environments MUST use separate PostgreSQL databases and separate `JWT_SECRET` keys; Render injects `PORT` dynamically and Spring Boot binds to `0.0.0.0:${PORT}`):
    - `APP_ENV=prod` (or `staging`)
    - `SPRING_PROFILES_ACTIVE=prod` (or `staging`)
-   - `DATABASE_URL=jdbc:postgresql://<session-pooler-host>:5432/postgres?sslmode=require`
-   - `DATABASE_USERNAME=postgres.<project-ref>`
-   - `DATABASE_PASSWORD=<supabase-db-password>`
+   - `DATABASE_URL=jdbc:postgresql://<aiven-host>:<port>/<database>?sslmode=require`
+   - `DATABASE_USERNAME=<aiven-user>`
+   - `DATABASE_PASSWORD=<your-postgres-password>`
    - `JPA_DDL_AUTO=update`
    - `JWT_SECRET=<strong random secret, >= 32 characters>`
    - `CORS_ALLOWED_ORIGINS=https://groundtruth-ai-web.onrender.com` (no trailing slash; comma-separated for multiple domains)
@@ -42,7 +43,7 @@
    curl https://your-backend-service.onrender.com/api/v1/health/live
    curl https://your-backend-service.onrender.com/api/v1/health/ready
    ```
-   `/api/v1/health/ready` runs `SELECT 1` against Supabase PostgreSQL (`CONNECTED`) and checks `maintenanceMode == false` before returning HTTP `200`.
+   `/api/v1/health/ready` runs `SELECT 1` against PostgreSQL (`CONNECTED`) and checks `maintenanceMode == false` before returning HTTP `200`.
 
 ---
 
@@ -52,7 +53,7 @@
 3. Public environment variables on Render Static Site (never add backend secrets or `AI_API_KEY` here):
    - `VITE_API_BASE_URL=https://groundtruth-ai-api.onrender.com/api/v1`
    - `VITE_MAP_TILE_URL=https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png` *(or your MapTiler/OSM provider tile URL)*
-   - `VITE_MAP_ATTRIBUTION=&copy; OpenStreetMap contributors`
+   - `VITE_MAP_ATTRIBUTION=&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors`
    - `VITE_DEFAULT_CITY_LAT=17.3850`
    - `VITE_DEFAULT_CITY_LNG=78.4867`
    - `VITE_DEFAULT_CITY_ZOOM=12`
@@ -63,7 +64,7 @@
 ## 4. Hyderabad-First Launch Provisioning
 - On startup, `CityBootstrapRunner` seeds the 6 default Indian city profiles (`hyd-in`, `blr-in`, `che-in`, `mum-in`, `del-in`, `pun-in`) idempotently without claiming official government integration.
 - Public registration (`/register`) creates `CITIZEN` accounts only.
-- Promote your initial `PLATFORM_ADMIN`, `CITY_ADMIN`, or `REVIEWER` account in Supabase SQL Editor:
+- Promote your initial `PLATFORM_ADMIN`, `CITY_ADMIN`, or `REVIEWER` account via SQL against your PostgreSQL database:
   ```sql
   UPDATE public.users SET role = 'PLATFORM_ADMIN' WHERE email = 'admin@example.com';
   ```

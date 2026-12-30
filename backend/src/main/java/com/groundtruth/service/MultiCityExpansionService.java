@@ -139,7 +139,7 @@ public class MultiCityExpansionService {
         }
 
         Map<String, Object> scalability = new LinkedHashMap<>();
-        scalability.put("architectureStyle", "Modular Monolith (Java 21 Spring Boot + Supabase PostgreSQL)");
+        scalability.put("architectureStyle", "Modular Monolith (Java 21 Spring Boot + PostgreSQL)");
         scalability.put("microservicesDeferred", true);
         scalability.put("microservicesRationale", "Single deployable modular monolith avoids distributed latency until load metrics justify service extraction.");
         scalability.put("publicCachingEnabled", true);
