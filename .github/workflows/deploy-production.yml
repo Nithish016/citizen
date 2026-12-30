@@ -53,3 +53,31 @@ jobs:
       - name: Report Deployment Failure
         if: failure()
         run: echo "::error::Production deployment or health verification failed. Initiate rollback procedure per docs/RELEASE_CHECKLIST.md."
+
+      - name: Summarize deployment configuration
+        if: always()
+        env:
+          RENDER_PROD_DEPLOY_HOOK: ${{ secrets.RENDER_PROD_DEPLOY_HOOK }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          PROD_HEALTH_URL: ${{ vars.PROD_HEALTH_URL }}
+        run: |
+          {
+            echo "## Production deployment configuration"
+            if [ -n "$RENDER_PROD_DEPLOY_HOOK" ]; then
+              echo "- Render deploy hook: configured"
+            else
+              echo "- Render deploy hook: not configured (Render must be connected through its Git integration)"
+            fi
+            if [ -n "$VERCEL_TOKEN" ]; then
+              echo "- Vercel CLI deployment: configured"
+            else
+              echo "- Vercel CLI deployment: not configured (Vercel Git integration must deploy the frontend)"
+            fi
+            if [ -n "$PROD_HEALTH_URL" ]; then
+              echo "- Production health URL: configured; /live and /ready checks were attempted"
+            else
+              echo "- Production health URL: not configured; no live backend health check was performed"
+            fi
+            echo "- Map tiles: OpenStreetMap is the frontend fallback and does not require a VITE_MAP_TILE_URL API key."
+            echo "- Frontend API: set VITE_API_BASE_URL in Vercel to the deployed Render API base URL; this is required for frontend-to-backend requests."
+          } >> "$GITHUB_STEP_SUMMARY"
