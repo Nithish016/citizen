@@ -1,5 +1,5 @@
 function normalizeApiBaseUrl(rawUrl) {
-  const trimmed = rawUrl?.trim().replace(/\\/+$/, '');
+  const trimmed = rawUrl?.trim().replace(/\/+$/, '');
   if (!trimmed) return '';
   if ((trimmed.startsWith('http://') || trimmed.startsWith('https://')) && !trimmed.includes('/api/')) {
     return `${trimmed}/api/v1`;
