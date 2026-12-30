@@ -64,7 +64,7 @@ npm run dev -- --port 5174 --host 127.0.0.1
 
 ### 3. Verify Tests & Production Builds
 ```powershell
-# Backend tests (54 tests) & JAR package
+# Backend tests (55 tests) & JAR package
 cd backend
 .\mvnw.cmd test
 .\mvnw.cmd package
@@ -111,7 +111,7 @@ Follow these steps in order so **login, registration, interactive Leaflet maps, 
 5. Note on Render URLs: If Render assigns a unique suffix to `groundtruth-ai-web` (for example `https://groundtruth-ai-web-xxxx.onrender.com`), update **`CORS_ALLOWED_ORIGINS`** on `groundtruth-ai-api` to match that exact `https://` URL so login/registration CORS requests succeed.
 
 ## Post-Deploy Verification Checklist
-1. Check `GET https://<your-api-service>.onrender.com/api/v1/health` → confirm `status: UP` and `database.status: CONNECTED`.
+1. Check `GET https://<your-api-service>.onrender.com/api/v1/health/ready` (or `/api/v1/health`) → confirm `status: READY` / `UP` and `databaseStatus: CONNECTED`.
 2. Open `https://<your-web-service>.onrender.com/system` → confirm frontend connects cleanly to the backend API.
 3. Open `/nearby` → confirm Leaflet map tiles load with OpenStreetMap attribution and Hyderabad city filters work.
 4. Open `/register` → register a citizen account, verify redirect to `/citizen/dashboard`, and confirm `/login` signs in cleanly.
@@ -126,3 +126,8 @@ Operational, security, DPDP readiness, backup, release, and evaluation docs are 
 - [`docs/SECURITY_AUDIT.md`](docs/SECURITY_AUDIT.md)
 - [`docs/BACKUP_AND_RECOVERY.md`](docs/BACKUP_AND_RECOVERY.md)
 - [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md)
+
+---
+
+**Developer:** Gubba Nithish  
+*GroundTruth AI — From Citizen Voices to Verified Ground Reality.*
