@@ -35,7 +35,7 @@ export default function IncidentDetailsPage() {
   const [uploadMsg, setUploadMsg] = useState('');
   const [feedbackData, setFeedbackData] = useState({ count: 0, averageRating: 0, items: [] });
   const [rating, setRating] = useState(5);
-  const [resolvedSatisfied, setResolvedSatisfied] = useState(true);
+  const [resolvedSatisfied, setResolvedSatisfied] = useState('');
   const [feedbackComment, setFeedbackComment] = useState('');
   const [feedbackSubmitting, setFeedbackSubmitting] = useState(false);
   const [feedbackNotice, setFeedbackNotice] = useState('');
@@ -98,13 +98,17 @@ export default function IncidentDetailsPage() {
 
   const handleFeedbackSubmit = async (e) => {
     e.preventDefault();
+    if (resolvedSatisfied === '') {
+      setFeedbackNotice('Please choose whether the issue is actually resolved at the location.');
+      return;
+    }
     setFeedbackSubmitting(true);
     setFeedbackNotice('');
     setError('');
     try {
       await submitIncidentFeedback(id, {
         rating: Number(rating),
-        resolvedToSatisfaction: resolvedSatisfied,
+        resolvedToSatisfaction: resolvedSatisfied === 'true',
         comment: feedbackComment.trim(),
       });
       setFeedbackComment('');
@@ -233,14 +237,15 @@ export default function IncidentDetailsPage() {
           {incident.myReportIds?.length > 0 && (
             <form onSubmit={handleAddEvidence} className="glass-card p-6 space-y-4">
               <h2 className="font-display text-base font-semibold text-white">
-                Add Additional Supporting Evidence
+                Upload Follow-up / After-Repair Evidence
               </h2>
+              <p className="text-xs text-slate-400">Add a recent photo showing the current condition. Authorities and other citizens can review the evidence alongside the original report.</p>
               <ReportUpload file={supportFile} onFileChange={setSupportFile} />
               <input
                 type="text"
                 value={supportCaption}
                 onChange={(e) => setSupportCaption(e.target.value)}
-                placeholder="Caption or condition update..."
+                placeholder="e.g. After-repair photo — road surface restored..."
                 className="input-field"
               />
               <button
@@ -264,7 +269,7 @@ export default function IncidentDetailsPage() {
           <div className="glass-card p-6 space-y-4">
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-display text-lg font-semibold text-white inline-flex items-center gap-2">
-                <MessageSquare className="w-4 h-4 text-cyan-400" /> Community Feedback
+                <ShieldCheck className="w-4 h-4 text-cyan-400" /> Citizen Resolution Verification
               </h2>
               <span className="text-xs text-slate-300 inline-flex items-center gap-1">
                 <Star className="w-3.5 h-3.5 text-amber-400" />
@@ -289,15 +294,18 @@ export default function IncidentDetailsPage() {
                     <option key={n} value={n}>{n} Stars</option>
                   ))}
                 </select>
-                <label className="inline-flex items-center gap-2 text-slate-300">
-                  <input
-                    type="checkbox"
-                    checked={resolvedSatisfied}
-                    onChange={(e) => setResolvedSatisfied(e.target.checked)}
-                    className="rounded border-slate-600 text-cyan-400"
-                  />
-                  Ground condition matches status
-                </label>
+                <label htmlFor="resolution-check" className="text-slate-300">Does the real-world condition match the displayed status?</label>
+                <select
+                  id="resolution-check"
+                  value={resolvedSatisfied}
+                  onChange={(e) => setResolvedSatisfied(e.target.value)}
+                  required
+                  className="input-field w-full text-xs"
+                >
+                  <option value="">Choose a verification result</option>
+                  <option value="true">Yes — the issue is resolved as shown</option>
+                  <option value="false">No — the issue still needs attention</option>
+                </select>
               </div>
               <input
                 type="text"
