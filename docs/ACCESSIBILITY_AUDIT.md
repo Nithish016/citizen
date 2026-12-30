@@ -18,6 +18,6 @@
 
 ## 2. Remaining Accessibility Follow-Ups
 
-1. **Automated Lighthouse / axe-core Run Against Live Hosting:** Run headless Lighthouse + axe-core checks against live Vercel deployment across `/` (Landing), `/cities`, `/nearby`, `/citizen/report`, and `/admin/dashboard` on desktop and mobile viewports.
+1. **Automated Lighthouse / axe-core Run Against Live Hosting:** Run headless Lighthouse + axe-core checks against live Render Static Site deployment across `/` (Landing), `/cities`, `/nearby`, `/citizen/report`, and `/admin/dashboard` on desktop and mobile viewports.
 2. **Chart Screen-Reader Summaries:** Recharts `<ResponsiveContainer>` visualizations benefit from an adjacent text summary or data table (already partially accompanied by KPI cards; add `aria-label` descriptions on chart containers where helpful).
 3. **Interactive Map Keyboard Parity:** Ensure Leaflet keyboard panning/zooming instructions and text-based list view toggle (`/nearby` list mode) remain prominently visible for keyboard-only users.

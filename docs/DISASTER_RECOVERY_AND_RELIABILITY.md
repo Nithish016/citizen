@@ -15,7 +15,7 @@
 
 ## 3. Deployment Rollback Procedures
 - **Backend (Render / Docker):** Pin immutable image tags/commits per release; revert via Render "Rollback to previous deploy" and re-verify `/api/v1/health`.
-- **Frontend (Vercel):** Trigger instant Vercel deployment promotion to the prior verified production build (`dist/`), maintaining backward-compatible `/api/v1` contracts.
+- **Frontend (Render Static Site):** Trigger Render rollback to the prior verified static build (`dist/`), maintaining backward-compatible `/api/v1` contracts.
 
 ## 4. Database Optimization & Security Patching
 - Maintain compound `(cityId, status, createdAt DESC)` and `PostgreSQL bounding-box & Haversine` geospatial indexes via `supabase_schema.sql`.

@@ -9,5 +9,5 @@
 
 ## Post-Release Verification
 1. Verify Render backend `GET /api/v1/health/live` and `GET /api/v1/health/ready` return `HTTP 200`.
-2. Verify Vercel frontend loads `/` cleanly, Leaflet map tiles load on `/nearby`, and login/register authenticate cleanly.
+2. Verify Render Static Site frontend loads `/` cleanly, Leaflet map tiles load on `/nearby`, and login/register authenticate cleanly.
 3. Check `GET /api/v1/admin/pilot/monitoring` for any `API_5XX_ERRORS` or `DATABASE_NOT_CONFIGURED` alerts.

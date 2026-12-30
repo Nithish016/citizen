@@ -31,11 +31,11 @@
 1. **Live Supabase PostgreSQL Production Cluster (`DATABASE_URL`) Not Provisioned Locally:**
    - Currently `database.status` reports `NOT_CONFIGURED` locally, so live round-trip persistence, geospatial `PostgreSQL bounding-box & Haversine` query timing under real Supabase traffic, and post-deploy index verification against production Supabase remain unexecuted.
 2. **Production Secrets & External Providers Pending Deployment Configuration:**
-   - `JWT_SECRET` (cryptographically strong production key), `CORS_ALLOWED_ORIGINS` (production Vercel origin), `IMAGE_STORAGE_PROVIDER=cloudinary` credentials, commercial/policy-compliant `VITE_MAP_TILE_URL`, and optional `AI_API_KEY` + compliant `GEOCODING_PROVIDER` are not yet set in cloud hosting environments.
+   - `JWT_SECRET` (cryptographically strong production key), `CORS_ALLOWED_ORIGINS` (production Render Static Site origin), `IMAGE_STORAGE_PROVIDER=cloudinary` credentials, commercial/policy-compliant `VITE_MAP_TILE_URL`, and optional `AI_API_KEY` + compliant `GEOCODING_PROVIDER` are not yet set in cloud hosting environments.
 3. **Qualified Legal Review Pending:**
    - Draft Privacy Policy and Draft Terms of Use sections rendered in `TransparencyPage.jsx` require qualified Indian legal counsel sign-off (DPDP Act readiness, retention wording, liability disclaimers) before formal public promotion.
 4. **Live Hosted Staging & Production Smoke Validation Not Yet Executed:**
-   - Browser-based E2E tests against live HTTPS Vercel + Render URLs on desktop and real mobile browsers (`docs/PRODUCTION_SMOKE_TESTS.md`) have not been executed because live hosting environments are not yet provisioned.
+   - Browser-based E2E tests against live HTTPS Render frontend + backend URLs on desktop and real mobile browsers (`docs/PRODUCTION_SMOKE_TESTS.md`) have not been executed because live hosting environments are not yet provisioned.
 5. **Verified Ward Dataset Import Pending Admin Configuration:**
    - Hyderabad (`hyd-in`) defaults are seeded (`[78.4867, 17.3850]`), while verified Hyderabad ward boundaries and approved city departments must be uploaded/configured by an authorized `PLATFORM_ADMIN` from verified sources prior to opening ward-scoped campaigns.
 
@@ -53,7 +53,7 @@
 ## 4. Exact Path From `BLOCKED` to `READY`
 
 1. Provision dedicated Production Supabase PostgreSQL project + least-privilege credentials (`DATABASE_URL`) and verify `PostgreSQL bounding-box & Haversine` & city-scoped indexes (`docs/DEPLOYMENT.md`).
-2. Configure Render/JVM backend (`SPRING_PROFILES_ACTIVE=prod`) and Vercel frontend (`VITE_API_BASE_URL`, policy-compliant `VITE_MAP_TILE_URL`) environment variables (`docs/HYDERABAD_LAUNCH_RUNBOOK.md`).
+2. Configure Render backend (`SPRING_PROFILES_ACTIVE=prod`) and Render Static Site frontend (`VITE_API_BASE_URL`, policy-compliant `VITE_MAP_TILE_URL`) environment variables (`docs/HYDERABAD_LAUNCH_RUNBOOK.md`).
 3. Obtain written legal counsel approval on Privacy Policy and Terms of Use, then remove draft labels in UI.
 4. Seed initial authorized `PLATFORM_ADMIN` / Hyderabad `CITY_ADMIN` / `REVIEWER` accounts and import verified Hyderabad ward/department records.
 5. Execute every check in `docs/PRODUCTION_SMOKE_TESTS.md` on Desktop + Mobile browsers against live Production URLs, then obtain human approval before publishing `docs/LAUNCH_ANNOUNCEMENT.md`.

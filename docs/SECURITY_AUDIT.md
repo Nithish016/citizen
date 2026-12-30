@@ -23,4 +23,4 @@
 
 1. **Offline Dependency Scan Limitation:** Running `npm audit --omit=dev` inside this workspace failed to connect to `https://registry.npmjs.org` (`ENOTFOUND` — sandbox has no external network). Run `npm audit --omit=dev` and OWASP Dependency-Check / Maven vulnerability scanning inside GitHub Actions CI/CD before live launch.
 2. **In-Memory Rate Limit & Lockout Scope:** `RateLimitingFilter` and `AuthService.loginTrackers` run in-process (`ConcurrentHashMap`), which is suitable for single-instance deployment; horizontal multi-instance scaling will require moving rate-limit buckets and lockout state to shared Redis.
-3. **Production Infrastructure Checks Pending Provisioning:** Live `DATABASE_URL` TLS user-privilege review, production Vercel origin locking in `CORS_ALLOWED_ORIGINS`, and independent third-party penetration testing remain pre-launch operational requirements.
+3. **Production Infrastructure Checks Pending Provisioning:** Live `DATABASE_URL` TLS user-privilege review, production Render Static Site origin locking in `CORS_ALLOWED_ORIGINS`, and independent third-party penetration testing remain pre-launch operational requirements.

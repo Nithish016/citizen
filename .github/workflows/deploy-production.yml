@@ -20,34 +20,32 @@ jobs:
           RENDER_PROD_DEPLOY_HOOK: ${{ secrets.RENDER_PROD_DEPLOY_HOOK }}
         run: |
           if [ -z "$RENDER_PROD_DEPLOY_HOOK" ]; then
-            echo "::notice::RENDER_PROD_DEPLOY_HOOK not configured; skipping GitHub webhook trigger (connect Render directly to GitHub or add RENDER_PROD_DEPLOY_HOOK secret)."
+            echo "::notice::RENDER_PROD_DEPLOY_HOOK not configured; skipping webhook (Render Blueprint auto-deploys from main or add RENDER_PROD_DEPLOY_HOOK secret)."
           else
             curl -fsS -X POST "$RENDER_PROD_DEPLOY_HOOK" > /dev/null
           fi
 
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Deploy Production Frontend to Vercel
+      - name: Trigger Render Production Frontend Deploy
         env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          RENDER_WEB_PROD_DEPLOY_HOOK: ${{ secrets.RENDER_WEB_PROD_DEPLOY_HOOK }}
         run: |
-          if [ -z "$VERCEL_TOKEN" ]; then
-            echo "::notice::VERCEL_TOKEN not configured; skipping CLI deploy (connect Vercel Git integration to frontend/ or add VERCEL_TOKEN secret)."
+          if [ -z "$RENDER_WEB_PROD_DEPLOY_HOOK" ]; then
+            echo "::notice::RENDER_WEB_PROD_DEPLOY_HOOK not configured; skipping webhook (Render Static Site auto-deploys from main or add RENDER_WEB_PROD_DEPLOY_HOOK secret)."
           else
-            npx --yes vercel@latest pull --yes --environment=production --token="$VERCEL_TOKEN"
-            npx --yes vercel@latest deploy --prod --token="$VERCEL_TOKEN"
+            curl -fsS -X POST "$RENDER_WEB_PROD_DEPLOY_HOOK" > /dev/null
           fi
 
       - name: Verify Production Liveness & Readiness
         env:
           PROD_HEALTH_URL: ${{ vars.PROD_HEALTH_URL }}
+          PROD_WEB_URL: ${{ vars.PROD_WEB_URL }}
         run: |
           if [ -n "$PROD_HEALTH_URL" ]; then
             curl -fsS --retry 12 --retry-delay 15 "$PROD_HEALTH_URL/live" > /dev/null
             curl -fsS --retry 12 --retry-delay 15 "$PROD_HEALTH_URL/ready" > /dev/null
+          fi
+          if [ -n "$PROD_WEB_URL" ]; then
+            curl -fsS --retry 6 --retry-delay 10 "$PROD_WEB_URL" > /dev/null
           fi
 
       - name: Report Deployment Failure

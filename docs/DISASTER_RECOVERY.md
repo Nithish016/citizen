@@ -1,6 +1,6 @@
 # GroundTruth AI — Disaster Recovery Runbook
 
-**Infrastructure Stack:** Vercel (Frontend), Render / Managed Java 21 Host (Backend), Supabase PostgreSQL (Database), Cloudinary (Optional Media Storage).
+**Infrastructure Stack:** Render Static Site (Frontend), Render Docker Web Service (Backend), Supabase PostgreSQL (Database), Cloudinary (Optional Media Storage).
 
 ---
 
@@ -20,6 +20,6 @@
 ---
 
 ## 3. Production Rollback Procedure
-1. **Frontend (Vercel):** Re-promote the previous verified production deployment from Vercel Deployments.
+1. **Frontend (Render Static Site):** Trigger manual rollback to the previous verified commit/deploy in Render Dashboard.
 2. **Backend (Render):** Trigger manual rollback to the previous working commit/image in Render Dashboard.
 3. **Database Compatibility:** Never execute destructive `DROP` or column-dropping migrations automatically during application deploys. Keep schema changes additive (`supabase_schema.sql`) so previous backend builds remain compatible during rollback.

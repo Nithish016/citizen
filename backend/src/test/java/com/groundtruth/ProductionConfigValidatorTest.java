@@ -20,7 +20,7 @@ class ProductionConfigValidatorTest {
     void rejectsMissingDatabaseUrlOrWeakJwtOrWildcardCorsInProd() {
         AppProperties props = new AppProperties();
         props.getJwt().setSecret("DEV_ONLY_FALLBACK_SECRET_CHANGE_IN_PRODUCTION_256_BIT_KEY");
-        props.getCors().setAllowedOrigins(List.of("https://groundtruth.vercel.app"));
+        props.getCors().setAllowedOrigins(List.of("https://groundtruth-ai-web.onrender.com"));
 
         MockEnvironment env = new MockEnvironment()
                 .withProperty("app.db-url-provided", "");
@@ -42,7 +42,7 @@ class ProductionConfigValidatorTest {
     void acceptsValidProductionConfiguration() {
         AppProperties props = new AppProperties();
         props.getJwt().setSecret("aVeryStrongProductionRandomBase64SecretKeyExceeding32Chars!");
-        props.getCors().setAllowedOrigins(List.of("https://groundtruth.vercel.app"));
+        props.getCors().setAllowedOrigins(List.of("https://groundtruth-ai-web.onrender.com"));
 
         MockEnvironment env = new MockEnvironment()
                 .withProperty("app.db-url-provided", "jdbc:postgresql://aws-0-ap-south-1.pooler.supabase.com:5432/postgres?sslmode=require");

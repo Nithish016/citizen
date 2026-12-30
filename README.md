@@ -58,60 +58,47 @@ npm run build
 
 ---
 
-## Production Deployment Guide (Supabase + Render + Vercel)
+## Production Deployment Guide (Supabase + Render)
+
+GroundTruth AI deploys both the **Backend Docker Web Service (`groundtruth-ai-api`)** and the **Frontend Static Site (`groundtruth-ai-web`)** together on **Render** using [`render.yaml`](render.yaml).
 
 Follow these steps in order so **login, registration, interactive Leaflet maps, geolocation, image uploads, and analytics** all work immediately after deploying.
 
 ### Step 1: Supabase PostgreSQL Database
 1. Create a Supabase project (or use an existing project in `ap-south-1` Mumbai).
 2. Run [`backend/src/main/resources/db/supabase_schema.sql`](backend/src/main/resources/db/supabase_schema.sql) in the Supabase SQL Editor (creates all 25 tables, composite indexes, `postgis` extension, and enables `RLS` with Data API access revoked so all traffic goes through Spring Boot RBAC).
-3. In **Connect -> Method: Session pooler** (`port 5432` — IPv4-compatible for cloud hosts like Render), copy your connection details:
+3. In **Connect -> Method: Session pooler** (`port 5432` — IPv4-compatible for Render), copy your connection details:
    - `DATABASE_URL`: `jdbc:postgresql://<session-pooler-host>:5432/postgres?sslmode=require`
    - `DATABASE_USERNAME`: `postgres.<project-ref>`
    - `DATABASE_PASSWORD`: `<your-supabase-db-password>`
 
-### Step 2: Deploy Backend API on Render (`render.yaml` / Docker)
-1. In Render, click **New -> Blueprint** (uses [`render.yaml`](render.yaml) & [`backend/Dockerfile`](backend/Dockerfile)) or create a **Web Service** (`Runtime: Docker`, `Root Directory` or Dockerfile `./backend/Dockerfile`, `Docker Context`: `./backend`).
-2. Configure these required Environment Variables in Render:
+### Step 2: Deploy Backend & Frontend Together on Render (Blueprint)
+1. In Render Dashboard, click **New -> Blueprint**, connect `https://github.com/Nithish016/groundtruthai`, and select branch `main`.
+2. Render reads [`render.yaml`](render.yaml) and provisions two services:
+   - **`groundtruth-ai-api`** (`runtime: docker`, `./backend/Dockerfile`, health check `/api/v1/health`)
+   - **`groundtruth-ai-web`** (`runtime: static`, root directory `frontend`, build `npm ci && npm run build`, publish `dist`, SPA `/* -> /index.html` rewrite, security headers, and `VITE_API_BASE_URL` automatically wired from `groundtruth-ai-api`'s `RENDER_EXTERNAL_URL`)
+3. Fill in the prompted `sync: false` environment variables on **`groundtruth-ai-api`**:
    | Variable | Value |
    | --- | --- |
-   | `APP_ENV` | `prod` |
-   | `SPRING_PROFILES_ACTIVE` | `prod` |
-   | `PORT` | `8080` |
    | `DATABASE_URL` | `jdbc:postgresql://<pooler-host>:5432/postgres?sslmode=require` |
    | `DATABASE_USERNAME` | `postgres.<project-ref>` |
    | `DATABASE_PASSWORD` | `<your-supabase-db-password>` |
-   | `JPA_DDL_AUTO` | `update` |
    | `JWT_SECRET` | Strong random secret (`>= 32` characters) |
-   | `CORS_ALLOWED_ORIGINS` | Your exact Vercel URL, e.g. `https://groundtruthai.vercel.app` (no trailing slash; comma-separated for multiple domains) |
-3. Optional integrations (safe defaults `placeholder` are already set so reporting & auth never break before adding keys):
+   | `CORS_ALLOWED_ORIGINS` | Your Render Static Site URL, e.g. `https://groundtruth-ai-web.onrender.com` (no trailing slash; comma-separated for multiple domains) |
+4. Optional integrations (safe defaults `placeholder` are already set in `render.yaml` so reporting & auth work out of the box):
    - **AI Classification:** `AI_PROVIDER=gemini` (or `openai`), `AI_API_KEY=<key>`, `AI_MODEL=gemini-2.5-flash`
    - **Persistent Cloud Evidence Storage (recommended on Render):** `IMAGE_STORAGE_PROVIDER=cloudinary`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `IMAGE_STORAGE_SECRET`
-4. Verify your deployed backend returns `status: UP` and `database.status: CONNECTED`:
-   ```text
-   GET https://<your-render-service>.onrender.com/api/v1/health
-   ```
-
-### Step 3: Deploy Frontend on Vercel
-1. In Vercel, import `https://github.com/Nithish016/groundtruthai` and set **Root Directory** to **`frontend`** (uses [`frontend/vercel.json`](frontend/vercel.json) SPA rewrites and security headers).
-2. Add these **Environment Variables** in Vercel Project Settings (**no secrets here**):
-   | Variable | Value |
-   | --- | --- |
-   | `VITE_API_BASE_URL` | `https://<your-render-service>.onrender.com/api/v1` |
-   | `VITE_MAP_TILE_URL` | `https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png` *(or your MapTiler/OSM provider tile template)* |
-   | `VITE_MAP_ATTRIBUTION` | `&copy; OpenStreetMap contributors` |
-   | `VITE_DEFAULT_CITY_LAT` | `17.3850` |
-   | `VITE_DEFAULT_CITY_LNG` | `78.4867` |
-   | `VITE_DEFAULT_CITY_ZOOM` | `12` |
-3. Deploy on Vercel, copy your final production domain (`https://<your-app>.vercel.app`), and ensure it matches **`CORS_ALLOWED_ORIGINS`** on Render!
+   - **Frontend Map Tile Provider (on `groundtruth-ai-web`):** `VITE_MAP_TILE_URL` defaults to OpenStreetMap (`https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png`) or can be pointed to your MapTiler/OSM provider tile URL. Never put backend secrets in `VITE_*` variables.
+5. Note on Render URLs: If Render assigns a unique suffix to `groundtruth-ai-web` (for example `https://groundtruth-ai-web-xxxx.onrender.com`), update **`CORS_ALLOWED_ORIGINS`** on `groundtruth-ai-api` to match that exact `https://` URL so login/registration CORS requests succeed.
 
 ---
 
 ## Post-Deploy Verification Checklist
-1. Open `https://<your-app>.vercel.app/system` → confirm `GET /api/v1/health` shows `status: UP` and `database.status: CONNECTED`.
-2. Open `/nearby` → confirm Leaflet map tiles load with OpenStreetMap attribution and Hyderabad city filters work.
-3. Open `/register` → register a citizen account, verify redirect to `/citizen/dashboard`, and confirm `/login` signs in cleanly.
-4. Open `/citizen/report` → upload an image, select map pin / GPS, submit report, and confirm it appears in **My Reports**, **Nearby Incidents**, and **Public Transparency**.
+1. Check `GET https://<your-api-service>.onrender.com/api/v1/health` → confirm `status: UP` and `database.status: CONNECTED`.
+2. Open `https://<your-web-service>.onrender.com/system` → confirm frontend connects cleanly to the backend API.
+3. Open `/nearby` → confirm Leaflet map tiles load with OpenStreetMap attribution and Hyderabad city filters work.
+4. Open `/register` → register a citizen account, verify redirect to `/citizen/dashboard`, and confirm `/login` signs in cleanly.
+5. Open `/citizen/report` → upload an image, select map pin / GPS, submit report, and confirm it appears in **My Reports**, **Nearby Incidents**, and **Public Transparency**.
 
 ---
 

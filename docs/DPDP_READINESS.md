@@ -22,7 +22,7 @@
 Configure and execute Data Processing Agreements (DPAs) / terms review with selected production vendors:
 1. **Database Hosting:** Supabase PostgreSQL (cluster region selection, e.g., AWS Mumbai `ap-south-1`).
 2. **Backend Hosting:** Managed JVM cloud host (e.g., Render).
-3. **Frontend Hosting:** Vercel (static bundle CDN).
+3. **Frontend Hosting:** Render Static Site (static bundle CDN).
 4. **Media Storage (if configured):** Cloudinary (`IMAGE_STORAGE_PROVIDER=cloudinary`).
 5. **Vision/Text AI Provider (optional, if enabled):** Gemini API or OpenAI API (photos/descriptions transmitted only if `AI_API_KEY` is configured).
 6. **Map Tiles & Geocoding:** Policy-compliant OSM-compatible tile provider / geocoder (must prohibit bulk PII transmission).

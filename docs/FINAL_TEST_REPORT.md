@@ -21,4 +21,4 @@ Every test result reported below was actually executed **after the final Phase 2
 
 1. **Frontend Lint Script:** No `lint` script exists in `frontend/package.json` (`scripts` contains `dev`, `build`, `preview`, `test`).
 2. **Online Dependency Vulnerability Audit:** `npm audit --omit=dev` failed with `ENOTFOUND registry.npmjs.org` inside the offline sandbox.
-3. **Live Cloud / Supabase E2E & Restore Drill:** Real Supabase PostgreSQL writes, Cloudinary uploads, live Gemini/OpenAI inference, Playwright/browser testing on live HTTPS Vercel/Render URLs, and Supabase staging backup restoration remain unexecuted until cloud environments are provisioned.
+3. **Live Cloud / Supabase E2E & Restore Drill:** Real Supabase PostgreSQL writes, Cloudinary uploads, live Gemini/OpenAI inference, Playwright/browser testing on live HTTPS Render URLs, and Supabase staging backup restoration remain unexecuted until cloud environments are provisioned.

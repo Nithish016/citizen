@@ -16,6 +16,6 @@
 - Verify Supabase backup availability before performing any non-destructive data recovery (see `docs/BACKUP_AND_RECOVERY.md`).
 
 ## 4. Recovery & Postmortem
-- Roll back Render/Vercel builds per `docs/RELEASE_CHECKLIST.md` if caused by a recent release.
+- Roll back Render backend/frontend builds per `docs/RELEASE_CHECKLIST.md` if caused by a recent release.
 - Restore `APP_MAINTENANCE_MODE=false` only after `/api/v1/health/ready` returns `200 READY`.
 - Log root cause, affected scope, and preventive regression test/improvement task in `/admin/pilot` backlog within 48 hours.
