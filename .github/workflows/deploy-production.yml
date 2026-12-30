@@ -51,3 +51,35 @@ jobs:
       - name: Report Deployment Failure
         if: failure()
         run: echo "::error::Production deployment or health verification failed. Initiate rollback procedure per docs/RELEASE_CHECKLIST.md."
+
+      - name: Summarize deployment configuration
+        if: always()
+        env:
+          RENDER_PROD_DEPLOY_HOOK: ${{ secrets.RENDER_PROD_DEPLOY_HOOK }}
+          RENDER_WEB_PROD_DEPLOY_HOOK: ${{ secrets.RENDER_WEB_PROD_DEPLOY_HOOK }}
+          PROD_HEALTH_URL: ${{ vars.PROD_HEALTH_URL }}
+          PROD_WEB_URL: ${{ vars.PROD_WEB_URL }}
+        run: |
+          {
+            echo "## Production deployment configuration"
+            if [ -n "$RENDER_PROD_DEPLOY_HOOK" ]; then
+              echo "- Render backend deploy hook: configured"
+            else
+              echo "- Render backend deploy hook: not configured (Render Blueprint auto-deploys from main)"
+            fi
+            if [ -n "$RENDER_WEB_PROD_DEPLOY_HOOK" ]; then
+              echo "- Render frontend deploy hook: configured"
+            else
+              echo "- Render frontend deploy hook: not configured (Render Static Site auto-deploys from main)"
+            fi
+            if [ -n "$PROD_HEALTH_URL" ]; then
+              echo "- Production health URL: configured; /live and /ready checks were attempted"
+            else
+              echo "- Production health URL: not configured; no live backend health check was performed"
+            fi
+            if [ -n "$PROD_WEB_URL" ]; then
+              echo "- Production frontend URL: configured; Render Static Site check was attempted"
+            fi
+            echo "- Map tiles: OpenStreetMap is the frontend fallback and does not require a VITE_MAP_TILE_URL API key."
+            echo "- Frontend API: VITE_API_BASE_URL is wired automatically in render.yaml from groundtruth-ai-api's RENDER_EXTERNAL_URL."
+          } >> "$GITHUB_STEP_SUMMARY"

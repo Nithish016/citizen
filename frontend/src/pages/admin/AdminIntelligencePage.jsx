@@ -107,6 +107,9 @@ export default function AdminIntelligencePage() {
         </div>
 
         <div className="flex flex-wrap gap-2">
+          <Link to="/admin/impact" className="px-3 py-2 rounded-xl bg-navy-800 border border-teal-400/40 text-xs text-teal-200">
+            Civic Impact Command Center
+          </Link>
           <Link to="/admin/hotspots" className="px-3 py-2 rounded-xl bg-navy-800 border border-slate-700 text-xs text-cyan-200">
             Hotspot Map
           </Link>

@@ -21,11 +21,30 @@ An AI-powered citizen civic issue reporting, Evidence Fusion, and civic intellig
 
 ---
 
+
+## Civic Impact Command Center
+
+Authority users can open **/admin/impact** for an operational view that combines existing incident records with new decision-support summaries:
+
+- **Rainfall-aware drainage watch:** Retrieves the next 24 hours of precipitation forecast from Open-Meteo for the selected supported city and places it alongside existing drainage hotspot clusters. It is a screening signal only, not a flood forecast or causal claim.
+- **SLA escalation queue:** Calculates transparent pilot response windows from incident creation (Critical 6h, High 24h, Medium 72h, Low 168h), highlights overdue open incidents, and reports the within-target rate. These defaults are not statutory service commitments and must be configured to local authority policy before operational use.
+- **Ward Civic Health Index:** Calculates a 0–100 operational score from unresolved share, critical-priority share and overdue share. It is a decision-support indicator, not an official ward rating.
+- **Community evidence network:** Surfaces incidents with multiple linked citizen reports and counts additional reports as corroboration signals. This is not proof of independent identity or truth.
+- **Ground-reality verification:** Reuses incident-level verification and citizen resolution feedback, with before/after evidence available for human review. Uploaded photographs are not automatically treated as proof of repair.
+
+Existing **/admin/intelligence** and **/admin/hotspots** continue to provide predictive baselines, model evaluation, explainable priority scoring, emerging-pattern signals, and privacy-safe geographic aggregation. Predictions are withheld when the historical sample is insufficient.
+
+### External data and privacy notes
+- Open-Meteo forecast access is keyless for this pilot feature and requires an internet connection. If unavailable, the command center displays a weather-unavailable state without blocking incident operations.
+- Weather and incident clusters are contextual signals, not an official emergency alert. Human review is required.
+- SLA targets are pilot defaults. Do not present them as government-approved service-level commitments.
+- Ward scores use aggregate incident metrics; public hotspot endpoints continue to suppress singleton cells and use approximate spatial bins.
+
 ## Local Development Quick Start (Zero-Config)
 
 ### Prerequisites
 - **Java 21+** (`java -version`)
-- **Node.js 20+** (`node -v`)
+- **Node.js 22.22.2+** (`node -v`)
 - Maven Wrapper is included (`backend/mvnw.cmd` / `backend/mvnw`)
 
 ### 1. Run Backend (`http://127.0.0.1:8082/api/v1`)
@@ -38,7 +57,7 @@ cd backend
 ### 2. Run Frontend (`http://127.0.0.1:5174/`)
 ```powershell
 cd frontend
-npm install
+npm ci
 $env:VITE_API_BASE_URL = "http://127.0.0.1:8082/api/v1"
 npm run dev -- --port 5174 --host 127.0.0.1
 ```
@@ -88,10 +107,8 @@ Follow these steps in order so **login, registration, interactive Leaflet maps, 
 4. Optional integrations (safe defaults `placeholder` are already set in `render.yaml` so reporting & auth work out of the box):
    - **AI Classification:** `AI_PROVIDER=gemini` (or `openai`), `AI_API_KEY=<key>`, `AI_MODEL=gemini-2.5-flash`
    - **Persistent Cloud Evidence Storage (recommended on Render):** `IMAGE_STORAGE_PROVIDER=cloudinary`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `IMAGE_STORAGE_SECRET`
-   - **Frontend Map Tile Provider (on `groundtruth-ai-web`):** `VITE_MAP_TILE_URL` defaults to OpenStreetMap (`https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png`) or can be pointed to your MapTiler/OSM provider tile URL. Never put backend secrets in `VITE_*` variables.
+   - **Frontend Map Tile Provider (on `groundtruth-ai-web`):** `VITE_MAP_TILE_URL` defaults to OpenStreetMap (`https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png`) without needing an API key, or can be pointed to your commercial OSM/MapTiler provider tile URL. Never put backend secrets in `VITE_*` variables.
 5. Note on Render URLs: If Render assigns a unique suffix to `groundtruth-ai-web` (for example `https://groundtruth-ai-web-xxxx.onrender.com`), update **`CORS_ALLOWED_ORIGINS`** on `groundtruth-ai-api` to match that exact `https://` URL so login/registration CORS requests succeed.
-
----
 
 ## Post-Deploy Verification Checklist
 1. Check `GET https://<your-api-service>.onrender.com/api/v1/health` → confirm `status: UP` and `database.status: CONNECTED`.

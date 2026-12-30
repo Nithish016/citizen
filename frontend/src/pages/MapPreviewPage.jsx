@@ -23,7 +23,7 @@ export default function MapPreviewPage() {
             className="h-full w-full"
             scrollWheelZoom
           >
-            <TileLayer url={env.mapTileUrl} attribution={env.mapAttribution} />
+            <TileLayer url={env.mapTileUrl} subdomains={env.mapSubdomains} attribution={env.mapAttribution} />
           </MapContainer>
         </div>
       </div>
