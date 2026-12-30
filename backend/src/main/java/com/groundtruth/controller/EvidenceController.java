@@ -40,7 +40,7 @@ public class EvidenceController {
     public ResponseEntity<byte[]> getPublicSafeEvidence(@PathVariable String id) throws IOException {
         Evidence ev = evidenceRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Evidence not found: " + id));
-        byte[] bytes = storageService.loadSanitizedBytes(ev.getSanitizedFilename());
+        byte[] bytes = storageService.loadSanitizedBytes(ev);
         if (bytes == null) {
             throw new ResourceNotFoundException("Sanitized evidence file unavailable.");
         }
@@ -58,7 +58,7 @@ public class EvidenceController {
         Evidence ev = evidenceRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Evidence not found: " + id));
         cityAccessValidator.assertCanAccessCity(principal, ev.getCityId());
-        byte[] bytes = storageService.loadOriginalBytes(ev.getOriginalFilename());
+        byte[] bytes = storageService.loadOriginalBytes(ev);
         if (bytes == null) {
             throw new ResourceNotFoundException("Original evidence file unavailable.");
         }

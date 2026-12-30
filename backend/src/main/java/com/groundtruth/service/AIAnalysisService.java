@@ -221,8 +221,8 @@ public class AIAnalysisService {
     private byte[] loadSanitizedEvidenceBytes(Report report) {
         try {
             List<Evidence> items = evidenceRepository.findByReportIdOrderByUploadedAtDesc(report.getId());
-            if (!items.isEmpty() && items.get(0).getSanitizedFilename() != null) {
-                return storageService.loadSanitizedBytes(items.get(0).getSanitizedFilename());
+            if (!items.isEmpty()) {
+                return storageService.loadSanitizedBytes(items.get(0));
             }
         } catch (Exception ignored) {
         }

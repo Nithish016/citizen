@@ -14,5 +14,5 @@ RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 RUN mkdir -p /app/data /app/private-uploads/originals /app/private-uploads/sanitized && chown -R appuser:appgroup /app
 COPY --from=build /app/target/*.jar app.jar
 USER appuser
-EXPOSE 8080
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75.0", "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
+EXPOSE 10000
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=65.0", "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]

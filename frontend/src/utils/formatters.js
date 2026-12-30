@@ -19,7 +19,10 @@ export function resolveMediaUrl(url) {
 
 export function formatApiError(err, fallback = 'Request failed.') {
   if (!err?.response) {
-    return `Cannot reach backend API (${env.apiBaseUrl}). Check that the backend server is running or use http://127.0.0.1:5173/.`;
+    if (import.meta.env.PROD) {
+      return `Cannot reach backend API (${env.apiBaseUrl}). Verify the Render backend service is running and CORS_ALLOWED_ORIGINS includes this site.`;
+    }
+    return `Cannot reach backend API (${env.apiBaseUrl}). Check that the backend server is running locally.`;
   }
   const fieldErrors = err.response?.data?.data;
   if (fieldErrors && typeof fieldErrors === 'object' && !Array.isArray(fieldErrors)) {

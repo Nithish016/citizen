@@ -94,7 +94,7 @@ Follow these steps in order so **login, registration, interactive Leaflet maps, 
 ### Step 2: Deploy Backend & Frontend Together on Render (Blueprint)
 1. In Render Dashboard, click **New -> Blueprint**, connect `https://github.com/Nithish016/groundtruthai`, and select branch `main`.
 2. Render reads [`render.yaml`](render.yaml) and provisions two services:
-   - **`groundtruth-ai-api`** (`runtime: docker`, `./backend/Dockerfile`, health check `/api/v1/health`)
+   - **`groundtruth-ai-api`** (`runtime: docker`, `./backend/Dockerfile`, binds to `0.0.0.0` on Render's dynamic `PORT`, health check `/api/v1/health/ready`)
    - **`groundtruth-ai-web`** (`runtime: static`, root directory `frontend`, build `npm ci && npm run build`, publish `dist`, SPA `/* -> /index.html` rewrite, security headers, and `VITE_API_BASE_URL` automatically wired from `groundtruth-ai-api`'s `RENDER_EXTERNAL_URL`)
 3. Fill in the prompted `sync: false` environment variables on **`groundtruth-ai-api`**:
    | Variable | Value |

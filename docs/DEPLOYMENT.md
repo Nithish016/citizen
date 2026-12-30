@@ -21,11 +21,10 @@
 
 ## 2. Backend Deployment (Render)
 1. Connect your GitHub repository to Render using the root [render.yaml](file:///c:/Users/gubba/Downloads/citizen%20app/render.yaml) Blueprint (or create a Docker Web Service pointing to `backend/Dockerfile` with `backend/` as Docker build context).
-2. Set `healthCheckPath` to `/api/v1/health`.
-3. Configure required environment variables in Render Dashboard (`staging` and `prod` environments MUST use separate Supabase databases and separate `JWT_SECRET` keys):
+2. Set `healthCheckPath` to `/api/v1/health/ready` (also exposes `/api/v1/health` and `/api/v1/health/live`).
+3. Configure required environment variables in Render Dashboard (`staging` and `prod` environments MUST use separate Supabase databases and separate `JWT_SECRET` keys; Render injects `PORT` dynamically and Spring Boot binds to `0.0.0.0:${PORT}`):
    - `APP_ENV=prod` (or `staging`)
    - `SPRING_PROFILES_ACTIVE=prod` (or `staging`)
-   - `PORT=8080`
    - `DATABASE_URL=jdbc:postgresql://<session-pooler-host>:5432/postgres?sslmode=require`
    - `DATABASE_USERNAME=postgres.<project-ref>`
    - `DATABASE_PASSWORD=<supabase-db-password>`

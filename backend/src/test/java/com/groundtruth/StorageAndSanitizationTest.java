@@ -2,6 +2,7 @@ package com.groundtruth;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.groundtruth.config.AppProperties;
+import com.groundtruth.model.Evidence;
 import com.groundtruth.service.StorageService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -67,5 +68,21 @@ class StorageAndSanitizationTest {
         assertNotNull(decodedSanitized);
         assertEquals(800, decodedSanitized.getWidth());
         assertEquals(600, decodedSanitized.getHeight());
+    }
+
+    @Test
+    void enforcesStrictTrustedHostValidationForRemoteCloudinaryUrls() throws Exception {
+        AppProperties props = new AppProperties();
+        props.getStorage().setLocalUploadDir(tempDir.toString());
+        StorageService service = new StorageService(props, new ObjectMapper());
+
+        assertTrue(service.isTrustedCloudinaryUrl("https://res.cloudinary.com/demo/image/upload/v1/sample.jpg"));
+        assertFalse(service.isTrustedCloudinaryUrl("http://res.cloudinary.com/demo/image/upload/v1/sample.jpg"));
+        assertFalse(service.isTrustedCloudinaryUrl("https://169.254.169.254/latest/meta-data"));
+        assertFalse(service.isTrustedCloudinaryUrl("https://evil.example.com/payload.jpg"));
+
+        Evidence untrusted = new Evidence();
+        untrusted.setUrl("https://169.254.169.254/latest/meta-data");
+        assertNull(service.loadSanitizedBytes(untrusted));
     }
 }

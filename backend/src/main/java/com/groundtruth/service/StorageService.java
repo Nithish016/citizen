@@ -3,6 +3,7 @@ package com.groundtruth.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.groundtruth.config.AppProperties;
+import com.groundtruth.model.Evidence;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -208,6 +209,20 @@ public class StorageService {
         return Files.readAllBytes(file);
     }
 
+    public byte[] loadSanitizedBytes(Evidence ev) throws IOException {
+        if (ev == null) {
+            return null;
+        }
+        byte[] local = loadSanitizedBytes(ev.getSanitizedFilename());
+        if (local != null) {
+            return local;
+        }
+        if (isTrustedCloudinaryUrl(ev.getUrl())) {
+            return fetchRemoteBytes(ev.getUrl());
+        }
+        return null;
+    }
+
     public byte[] loadOriginalBytes(String originalFilename) throws IOException {
         if (originalFilename == null || originalFilename.isBlank()) {
             return null;
@@ -218,6 +233,118 @@ public class StorageService {
             return null;
         }
         return Files.readAllBytes(file);
+    }
+
+    public byte[] loadOriginalBytes(Evidence ev) throws IOException {
+        if (ev == null) {
+            return null;
+        }
+        byte[] local = loadOriginalBytes(ev.getOriginalFilename());
+        if (local != null) {
+            return local;
+        }
+        if (isTrustedCloudinaryUrl(ev.getOriginalFilename()) && appProperties.getStorage().isConfigured()) {
+            return downloadAuthenticatedCloudinaryOriginal(ev.getOriginalFilename());
+        }
+        return null;
+    }
+
+    public boolean isTrustedCloudinaryUrl(String rawUrl) {
+        if (rawUrl == null || rawUrl.isBlank()) {
+            return false;
+        }
+        try {
+            URI uri = URI.create(rawUrl.trim());
+            return "https".equalsIgnoreCase(uri.getScheme())
+                    && "res.cloudinary.com".equalsIgnoreCase(uri.getHost());
+        } catch (IllegalArgumentException ex) {
+            return false;
+        }
+    }
+
+    private byte[] fetchRemoteBytes(String rawUrl) throws IOException {
+        if (!isTrustedCloudinaryUrl(rawUrl)) {
+            return null;
+        }
+        HttpRequest req = HttpRequest.newBuilder()
+                .uri(URI.create(rawUrl.trim()))
+                .timeout(Duration.ofSeconds(15))
+                .GET()
+                .build();
+        try {
+            HttpResponse<byte[]> resp = httpClient.send(req, HttpResponse.BodyHandlers.ofByteArray());
+            if (resp.statusCode() >= 200 && resp.statusCode() < 300) {
+                return resp.body();
+            }
+            return null;
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            throw new IOException("Interrupted while fetching remote evidence.", ex);
+        }
+    }
+
+    private byte[] downloadAuthenticatedCloudinaryOriginal(String secureUrl) throws IOException {
+        AppProperties.Storage cfg = appProperties.getStorage();
+        String marker = "/image/authenticated/";
+        int idx = secureUrl.indexOf(marker);
+        if (idx < 0) {
+            return null;
+        }
+        String tail = secureUrl.substring(idx + marker.length());
+        if (tail.startsWith("v")) {
+            int slash = tail.indexOf('/');
+            if (slash > 0) {
+                tail = tail.substring(slash + 1);
+            }
+        }
+        int dot = tail.lastIndexOf('.');
+        if (dot <= 0 || dot == tail.length() - 1) {
+            return null;
+        }
+        String publicId = tail.substring(0, dot);
+        String format = tail.substring(dot + 1);
+        long timestamp = System.currentTimeMillis() / 1000L;
+        long expiresAt = timestamp + 300L;
+
+        Map<String, String> paramsToSign = new TreeMap<>();
+        paramsToSign.put("expires_at", String.valueOf(expiresAt));
+        paramsToSign.put("format", format);
+        paramsToSign.put("public_id", publicId);
+        paramsToSign.put("timestamp", String.valueOf(timestamp));
+        paramsToSign.put("type", "authenticated");
+
+        StringBuilder signPayload = new StringBuilder();
+        for (var entry : paramsToSign.entrySet()) {
+            if (!signPayload.isEmpty()) signPayload.append('&');
+            signPayload.append(entry.getKey()).append('=').append(entry.getValue());
+        }
+        signPayload.append(cfg.getCloudinaryApiSecret());
+        String signature = sha1Hex(signPayload.toString());
+
+        String downloadUrl = "https://api.cloudinary.com/v1_1/" + urlEncode(cfg.getCloudinaryCloudName())
+                + "/image/download?public_id=" + urlEncode(publicId)
+                + "&format=" + urlEncode(format)
+                + "&type=authenticated"
+                + "&expires_at=" + expiresAt
+                + "&api_key=" + urlEncode(cfg.getCloudinaryApiKey())
+                + "&timestamp=" + timestamp
+                + "&signature=" + signature;
+
+        HttpRequest req = HttpRequest.newBuilder()
+                .uri(URI.create(downloadUrl))
+                .timeout(Duration.ofSeconds(20))
+                .GET()
+                .build();
+        try {
+            HttpResponse<byte[]> resp = httpClient.send(req, HttpResponse.BodyHandlers.ofByteArray());
+            if (resp.statusCode() >= 200 && resp.statusCode() < 300) {
+                return resp.body();
+            }
+            return null;
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            throw new IOException("Interrupted while downloading private Cloudinary original.", ex);
+        }
     }
 
     private byte[] sanitizeAndOptimize(BufferedImage src) throws IOException {
