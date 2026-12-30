@@ -33,7 +33,8 @@ const AdminExpansionPage = lazy(() => import('./pages/admin/AdminExpansionPage')
 const AdminGrowthOpsPage = lazy(() => import('./pages/admin/AdminGrowthOpsPage'));
 const AdminIncidentsPage = lazy(() => import('./pages/admin/AdminIncidentsPage'));
 const AdminIncidentReviewPage = lazy(() => import('./pages/admin/AdminIncidentReviewPage'));
-const AdminIntelligencePage = lazy(() => import('./pages/admin/AdminIntelligencePage'));\nconst AdminImpactCommandPage = lazy(() => import('./pages/admin/AdminImpactCommandPage'));
+const AdminIntelligencePage = lazy(() => import('./pages/admin/AdminIntelligencePage'));
+const AdminImpactCommandPage = lazy(() => import('./pages/admin/AdminImpactCommandPage'));
 const AdminHotspotsPage = lazy(() => import('./pages/admin/AdminHotspotsPage'));
 const AdminMapPage = lazy(() => import('./pages/admin/AdminMapPage'));
 const AdminAnalyticsPage = lazy(() => import('./pages/admin/AdminAnalyticsPage'));
@@ -172,6 +173,14 @@ export default function App() {
                     element={
                       <ProtectedRoute allowedRoles={AUTHORITY_ROLES}>
                         <AdminIntelligencePage />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/admin/impact"
+                    element={
+                      <ProtectedRoute allowedRoles={AUTHORITY_ROLES}>
+                        <AdminImpactCommandPage />
                       </ProtectedRoute>
                     }
                   />
