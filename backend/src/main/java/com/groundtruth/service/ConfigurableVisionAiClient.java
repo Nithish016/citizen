@@ -95,10 +95,17 @@ public class ConfigurableVisionAiClient implements VisionAiClient {
         if (baseUrl == null || baseUrl.isBlank()) {
             baseUrl = "https://generativelanguage.googleapis.com";
         }
+        String model = modelName() != null ? modelName().trim() : "gemini-flash-latest";
+        if (model.startsWith("models/")) {
+            model = model.substring("models/".length());
+        }
+        String apiKey = appProperties.getAi().getApiKey() != null
+                ? appProperties.getAi().getApiKey().trim()
+                : "";
         String endpoint = String.format("%s/v1beta/models/%s:generateContent?key=%s",
                 baseUrl.replaceAll("/+$", ""),
-                modelName(),
-                appProperties.getAi().getApiKey());
+                model,
+                apiKey);
 
         String langHint = appProperties.getAi().getDefaultPromptLanguage();
         String userPrompt = "Preferred summary language (keep JSON keys & enum values in English): " + langHint
@@ -222,7 +229,16 @@ public class ConfigurableVisionAiClient implements VisionAiClient {
                 throw new AiProviderUnavailableException("AI provider returned HTTP " + response.statusCode());
             }
             if (response.statusCode() >= 400) {
-                throw new InvalidAiResponseException("AI provider rejected request with HTTP " + response.statusCode());
+                String detail = "";
+                try {
+                    JsonNode errNode = objectMapper.readTree(response.body()).path("error").path("message");
+                    if (errNode.isTextual() && !errNode.asText().isBlank()) {
+                        detail = ": " + errNode.asText().trim();
+                    }
+                } catch (Exception ignored) {
+                    // Leave detail empty if body is not JSON
+                }
+                throw new InvalidAiResponseException("AI provider rejected request with HTTP " + response.statusCode() + detail);
             }
             return response.body();
         } catch (HttpTimeoutException ex) {
