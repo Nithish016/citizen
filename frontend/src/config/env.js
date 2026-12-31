@@ -20,7 +20,7 @@ const configuredApiUrl = normalizeApiBaseUrl(import.meta.env.VITE_API_BASE_URL);
 
 if (import.meta.env.PROD && !configuredApiUrl) {
   console.error(
-    'VITE_API_BASE_URL is not configured for production. Set it in Render Environment Variables.'
+    'VITE_API_BASE_URL is not configured for production. Set it in your production environment variables.'
   );
 }
 

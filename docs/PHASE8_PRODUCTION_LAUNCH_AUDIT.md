@@ -52,8 +52,8 @@ Remaining blockers to **public launch** are operational, legal, and infrastructu
 ### Remaining Medium / Operational / Legal Gaps (Open)
 - `AuthorityReviewService.assignReviewer`, `Department`, and `AIAnalysisService` remain unverified against a live remote Managed PostgreSQL instance locally because `DATABASE_URL` is unset.
 - `PrivacyRequest` (`DELETION` / `CORRECTION`) logs an `OPEN` intake record rather than automated self-service account erasure.
-- `frontend/.env` defaults `VITE_MAP_TILE_URL` to public OSM tiles for local dev; production deployment on Render Static Site must supply a compliant tile provider URL (e.g., MapTiler).
-- Rate limiting uses in-memory per-instance `ConcurrentHashMap` buckets (effective for single-instance Render starter; requires Redis-backed distributed limits before multi-instance horizontal scaling).
+- `frontend/.env` defaults `VITE_MAP_TILE_URL` to public OSM tiles for local dev; production deployment on static frontend host must supply a compliant tile provider URL (e.g., MapTiler).
+- Rate limiting uses in-memory per-instance `ConcurrentHashMap` buckets (effective for single-instance the hosting platform starter; requires Redis-backed distributed limits before multi-instance horizontal scaling).
 
 ---
 
@@ -89,14 +89,14 @@ Items requiring **qualified Indian legal counsel review** before public launch:
 
 | Component | Status | Blocker / Required Action |
 | :--- | :--- | :--- |
-| Render Backend (`render.yaml`, `Dockerfile`, `ProductionConfigValidator`) | Config & JAR ready; **not deployed live** | Provision `DATABASE_URL`, 256-bit `JWT_SECRET`, `CORS_ALLOWED_ORIGINS`, `AI_API_KEY`, Cloudinary vars, and `RATE_LIMIT_TRUST_FORWARDED_FOR=true` (behind Render proxy) |
-| Render Static Frontend (`render.yaml`, `dist/`) | Build & SPA rewrites ready; **not deployed live** | Set `VITE_API_BASE_URL` and commercial `VITE_MAP_TILE_URL` (non-public OSM provider) |
+| backend (`Dockerfile`, `ProductionConfigValidator`) | Config & JAR ready; **not deployed live** | Provision `DATABASE_URL`, 256-bit `JWT_SECRET`, `CORS_ALLOWED_ORIGINS`, `AI_API_KEY`, Cloudinary vars, and `RATE_LIMIT_TRUST_FORWARDED_FOR=true` (behind reverse proxy) |
+| Static Frontend (`dist/`) | Build & SPA rewrites ready; **not deployed live** | Set `VITE_API_BASE_URL` and commercial `VITE_MAP_TILE_URL` (non-public OSM provider) |
 | Managed PostgreSQL & Backups | Index definitions coded (`postgres_schema.sql`); **not provisioned** | Provision Managed PostgreSQL project, restricted DB user, IP allowlist, automated snapshots, and test restore drill |
-| Monitoring & Rollback | `/actuator/health` & `/api/v1/health` live; **external APM/alerts unset** | Configure uptime monitoring, error alerts, and verified Render rollback tags |
+| Monitoring & Rollback | `/actuator/health` & `/api/v1/health` live; **external APM/alerts unset** | Configure uptime monitoring, error alerts, and verified release rollback tags |
 
 ---
 
 ## 6. Recommended Next Steps
-1. Provision Managed PostgreSQL, Cloudinary, Gemini/OpenAI API key, and MapTiler (or compatible OSM provider) keys into Render staging environments (`prod` profile active).
+1. Provision Managed PostgreSQL, Cloudinary, Gemini/OpenAI API key, and MapTiler (or compatible OSM provider) keys into staging environments (`prod` profile active).
 2. Execute end-to-end smoke tests against live staging URLs (citizen signup, photo EXIF verification, real AI analysis, Evidence Fusion merge/reverse, `CITY_ADMIN` Hyderabad/Bengaluru isolation).
 3. Complete DPDP Act legal review with counsel, add Data Fiduciary contact notice + automated account erasure handler, then transition to **READY FOR CONTROLLED PILOT** (Hyderabad invite pilot) before opening public national registration.

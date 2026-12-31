@@ -1,6 +1,6 @@
 # GroundTruth AI — Disaster Recovery Runbook
 
-**Infrastructure Stack:** Render Static Site (Frontend), Render Docker Web Service (Backend), Managed PostgreSQL (Database), Cloudinary (Optional Media Storage).
+**Infrastructure Stack:** static frontend host (Frontend), Docker backend service (Backend), Managed PostgreSQL (Database), Cloudinary (Optional Media Storage).
 
 ---
 
@@ -20,6 +20,6 @@
 ---
 
 ## 3. Production Rollback Procedure
-1. **Frontend (Render Static Site):** Trigger manual rollback to the previous verified commit/deploy in Render Dashboard.
-2. **Backend (Render):** Trigger manual rollback to the previous working commit/image in Render Dashboard.
+1. **Frontend (static frontend host):** Trigger manual rollback to the previous verified commit/deploy in hosting dashboard.
+2. **Backend (the hosting platform):** Trigger manual rollback to the previous working commit/image in hosting dashboard.
 3. **Database Compatibility:** Never execute destructive `DROP` or column-dropping migrations automatically during application deploys. Keep schema changes additive (`postgres_schema.sql`) so previous backend builds remain compatible during rollback.

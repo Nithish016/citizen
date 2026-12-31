@@ -10,24 +10,24 @@ jobs:
     runs-on: ubuntu-latest
     environment: staging
     steps:
-      - name: Trigger Render Staging Backend Deploy
+      - name: Trigger Staging Backend Deploy
         env:
-          RENDER_STAGING_DEPLOY_HOOK: ${{ secrets.RENDER_STAGING_DEPLOY_HOOK }}
+          BACKEND_STAGING_DEPLOY_HOOK: ${{ secrets.BACKEND_STAGING_DEPLOY_HOOK }}
         run: |
-          if [ -z "$RENDER_STAGING_DEPLOY_HOOK" ]; then
-            echo "::notice::RENDER_STAGING_DEPLOY_HOOK not configured; skipping webhook."
+          if [ -z "$BACKEND_STAGING_DEPLOY_HOOK" ]; then
+            echo "::notice::BACKEND_STAGING_DEPLOY_HOOK not configured; skipping webhook."
           else
-            curl -fsS -X POST "$RENDER_STAGING_DEPLOY_HOOK" > /dev/null
+            curl -fsS -X POST "$BACKEND_STAGING_DEPLOY_HOOK" > /dev/null
           fi
 
-      - name: Trigger Render Staging Frontend Deploy
+      - name: Trigger Staging Frontend Deploy
         env:
-          RENDER_WEB_STAGING_DEPLOY_HOOK: ${{ secrets.RENDER_WEB_STAGING_DEPLOY_HOOK }}
+          FRONTEND_STAGING_DEPLOY_HOOK: ${{ secrets.FRONTEND_STAGING_DEPLOY_HOOK }}
         run: |
-          if [ -z "$RENDER_WEB_STAGING_DEPLOY_HOOK" ]; then
-            echo "::notice::RENDER_WEB_STAGING_DEPLOY_HOOK not configured; skipping webhook."
+          if [ -z "$FRONTEND_STAGING_DEPLOY_HOOK" ]; then
+            echo "::notice::FRONTEND_STAGING_DEPLOY_HOOK not configured; skipping webhook."
           else
-            curl -fsS -X POST "$RENDER_WEB_STAGING_DEPLOY_HOOK" > /dev/null
+            curl -fsS -X POST "$FRONTEND_STAGING_DEPLOY_HOOK" > /dev/null
           fi
 
       - name: Verify Staging Readiness Endpoint

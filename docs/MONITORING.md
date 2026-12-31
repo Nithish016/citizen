@@ -9,7 +9,7 @@ Logs and monitoring payloads MUST NEVER record passwords, Bearer JWTs, citizen p
 | Endpoint | Purpose | Success Condition |
 | :--- | :--- | :--- |
 | `GET /api/v1/health` | Full diagnostics summary | `200 OK` (`status: UP`, DB & integration summary) |
-| `GET /api/v1/health/live` | Render / container liveness probe | `200 OK` (`status: UP`) |
+| `GET /api/v1/health/live` | the hosting platform / container liveness probe | `200 OK` (`status: UP`) |
 | `GET /api/v1/health/ready` | Traffic readiness gate | `200 OK` only when DB ping `CONNECTED` and `maintenanceMode == false`; `503` otherwise |
 | `GET /api/v1/admin/monitoring` | Admin telemetry & alerts | Authenticated `REVIEWER` / `CITY_ADMIN` / `PLATFORM_ADMIN` |
 

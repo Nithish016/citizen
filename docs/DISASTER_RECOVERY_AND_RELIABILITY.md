@@ -14,8 +14,8 @@
   3. Inspect `audit_logs` and deployment logs without logging bearer tokens or database URIs.
 
 ## 3. Deployment Rollback Procedures
-- **Backend (Render / Docker):** Pin immutable image tags/commits per release; revert via Render "Rollback to previous deploy" and re-verify `/api/v1/health`.
-- **Frontend (Render Static Site):** Trigger Render rollback to the prior verified static build (`dist/`), maintaining backward-compatible `/api/v1` contracts.
+- **Backend (Docker):** Pin immutable image tags/commits per release; revert via container rollback to the previous deploy and re-verify `/api/v1/health`.
+- **Frontend (static frontend host):** Trigger the hosting platform rollback to the prior verified static build (`dist/`), maintaining backward-compatible `/api/v1` contracts.
 
 ## 4. Database Optimization & Security Patching
 - Maintain compound `(cityId, status, createdAt DESC)` and `PostgreSQL bounding-box & Haversine` geospatial indexes via `postgres_schema.sql`.

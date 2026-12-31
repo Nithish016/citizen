@@ -25,14 +25,14 @@ Multi-city configuration is seeded non-destructively at startup by `CityBootstra
 
 ## 2. Required Production Environment Variables
 
-Configure secrets strictly in Render Environment Variables (frontend public keys only on `groundtruth-ai-web`; backend secrets on `groundtruth-ai-api`). Never commit `.env` files.
+Configure secrets strictly in hosting environment variables (frontend public keys only on `groundtruth-ai-web`; backend secrets on `groundtruth-ai-api`). Never commit `.env` files.
 
 ### Backend (`SPRING_PROFILES_ACTIVE=prod`)
 | Variable | Purpose | Production Requirement |
 | :--- | :--- | :--- |
 | `DATABASE_URL` | Managed PostgreSQL SRV string | Dedicated least-privilege production user + IP allowlist; TLS required |
 | `JWT_SECRET` | HS256/HS512 signing key | >= 256-bit cryptographically random secret (never dev fallback) |
-| `CORS_ALLOWED_ORIGINS` | Explicit frontend origin(s) | Exact production Render Static Site HTTPS origin(s), e.g. `https://groundtruth-ai-web.onrender.com` |
+| `CORS_ALLOWED_ORIGINS` | Explicit frontend origin(s) | Exact production static frontend host HTTPS origin(s), e.g. `https://your-frontend.example.com` |
 | `APP_ENV` | Environment identifier | `prod` |
 | `APP_VERSION` | Release identifier | e.g. `1.15.0` |
 | `APP_MAINTENANCE_MODE` | Traffic drain switch | `false` during live launch; `true` triggers `503` on `/api/v1/health/ready` |
@@ -42,7 +42,7 @@ Configure secrets strictly in Render Environment Variables (frontend public keys
 | `AI_API_KEY` | Provider key | Server-side only; daily budget capped via `AI_DAILY_LIMIT_PER_CITY` |
 | `GEOCODING_PROVIDER` | Compliant location search | Configured compliant provider (do not point unrestricted high-traffic prod to public OSM Nominatim) |
 
-### Frontend (Render Static Site — Public Variables Only)
+### Frontend (static frontend host — Public Variables Only)
 | Variable | Purpose | Requirement |
 | :--- | :--- | :--- |
 | `VITE_API_BASE_URL` | Backend REST base | HTTPS production URL ending in `/api/v1` |

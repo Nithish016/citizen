@@ -15,6 +15,6 @@ pg_restore --clean --if-exists --no-owner --dbname="$env:PG_STAGING_URI" "backup
 
 ## 3. Recovery Objectives & Verification
 - **RPO:** <= 24 hours (daily scheduled snapshots; shorter with WAL continuous archiving).
-- **RTO:** <= 2 hours (re-provision PostgreSQL instance or rollback Render deployment + restore snapshot).
+- **RTO:** <= 2 hours (re-provision PostgreSQL instance or rollback backend deployment + restore snapshot).
 - **Index Verification After Restore:** Confirm `postgres_schema.sql` unique constraints and composite indexes on `incidents`, `reports`, and `users` are intact, then run `GET /api/v1/health/ready`.
 - Record verified restore drills via `POST /api/v1/admin/pilot/reliability/backup-verify` (`audit_logs`).

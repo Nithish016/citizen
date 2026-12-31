@@ -8,6 +8,6 @@
 5. **Environment Separation:** Verify `JWT_SECRET`, `DATABASE_URL`, `DATABASE_PASSWORD`, and `CORS_ALLOWED_ORIGINS` are distinct from staging.
 
 ## Post-Release Verification
-1. Verify Render backend `GET /api/v1/health/live` and `GET /api/v1/health/ready` return `HTTP 200`.
-2. Verify Render Static Site frontend loads `/` cleanly, Leaflet map tiles load on `/nearby`, and login/register authenticate cleanly.
+1. Verify backend `GET /api/v1/health/live` and `GET /api/v1/health/ready` return `HTTP 200`.
+2. Verify static frontend host frontend loads `/` cleanly, Leaflet map tiles load on `/nearby`, and login/register authenticate cleanly.
 3. Check `GET /api/v1/admin/pilot/monitoring` for any `API_5XX_ERRORS` or `DATABASE_NOT_CONFIGURED` alerts.

@@ -44,7 +44,7 @@ Replace `$API` with the deployed production backend origin (e.g., `https://api.y
 Verify each scenario on **Desktop (>= 1280px)** and **Mobile Browser (390x844 responsive viewport)** with browser DevTools Console & Network tabs open (confirm zero uncaught errors and zero exposed secrets/API keys):
 
 1. **Homepage & Public Trust Pages (`/`, `/onboarding`, `/transparency`)**
-   - Hero, features, categories (`hyd-in`), EN/TE language selector, official-channel notice, and draft legal notices render cleanly.
+   - Hero, features, categories (`hyd-in`), EN/TE language selector, official-channel notice, and draft legal notices the hosting platform cleanly.
    - `GET /api/v1/public/cities/hyd-in/stats` populates real counts (or empty/zero state if no real reports exist yet).
 2. **Citizen Registration & Login (`/register`, `/login`)**
    - Register a dedicated test citizen account, receive JWT, confirm automatic role is `CITIZEN`, verify `/citizen/dashboard` loads and `/admin/dashboard` redirects / forbids access.

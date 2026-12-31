@@ -15,24 +15,24 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     steps:
-      - name: Trigger Render Production Backend Deploy
+      - name: Trigger Production Backend Deploy
         env:
-          RENDER_PROD_DEPLOY_HOOK: ${{ secrets.RENDER_PROD_DEPLOY_HOOK }}
+          BACKEND_PROD_DEPLOY_HOOK: ${{ secrets.BACKEND_PROD_DEPLOY_HOOK }}
         run: |
-          if [ -z "$RENDER_PROD_DEPLOY_HOOK" ]; then
-            echo "::notice::RENDER_PROD_DEPLOY_HOOK not configured; skipping webhook (Render Blueprint auto-deploys from main or add RENDER_PROD_DEPLOY_HOOK secret)."
+          if [ -z "$BACKEND_PROD_DEPLOY_HOOK" ]; then
+            echo "::notice::BACKEND_PROD_DEPLOY_HOOK not configured; skipping webhook trigger."
           else
-            curl -fsS -X POST "$RENDER_PROD_DEPLOY_HOOK" > /dev/null
+            curl -fsS -X POST "$BACKEND_PROD_DEPLOY_HOOK" > /dev/null
           fi
 
-      - name: Trigger Render Production Frontend Deploy
+      - name: Trigger Production Frontend Deploy
         env:
-          RENDER_WEB_PROD_DEPLOY_HOOK: ${{ secrets.RENDER_WEB_PROD_DEPLOY_HOOK }}
+          FRONTEND_PROD_DEPLOY_HOOK: ${{ secrets.FRONTEND_PROD_DEPLOY_HOOK }}
         run: |
-          if [ -z "$RENDER_WEB_PROD_DEPLOY_HOOK" ]; then
-            echo "::notice::RENDER_WEB_PROD_DEPLOY_HOOK not configured; skipping webhook (Render Static Site auto-deploys from main or add RENDER_WEB_PROD_DEPLOY_HOOK secret)."
+          if [ -z "$FRONTEND_PROD_DEPLOY_HOOK" ]; then
+            echo "::notice::FRONTEND_PROD_DEPLOY_HOOK not configured; skipping webhook trigger."
           else
-            curl -fsS -X POST "$RENDER_WEB_PROD_DEPLOY_HOOK" > /dev/null
+            curl -fsS -X POST "$FRONTEND_PROD_DEPLOY_HOOK" > /dev/null
           fi
 
       - name: Verify Production Liveness & Readiness
@@ -55,22 +55,22 @@ jobs:
       - name: Summarize deployment configuration
         if: always()
         env:
-          RENDER_PROD_DEPLOY_HOOK: ${{ secrets.RENDER_PROD_DEPLOY_HOOK }}
-          RENDER_WEB_PROD_DEPLOY_HOOK: ${{ secrets.RENDER_WEB_PROD_DEPLOY_HOOK }}
+          BACKEND_PROD_DEPLOY_HOOK: ${{ secrets.BACKEND_PROD_DEPLOY_HOOK }}
+          FRONTEND_PROD_DEPLOY_HOOK: ${{ secrets.FRONTEND_PROD_DEPLOY_HOOK }}
           PROD_HEALTH_URL: ${{ vars.PROD_HEALTH_URL }}
           PROD_WEB_URL: ${{ vars.PROD_WEB_URL }}
         run: |
           {
             echo "## Production deployment configuration"
-            if [ -n "$RENDER_PROD_DEPLOY_HOOK" ]; then
-              echo "- Render backend deploy hook: configured"
+            if [ -n "$BACKEND_PROD_DEPLOY_HOOK" ]; then
+              echo "- Backend deploy hook: configured"
             else
-              echo "- Render backend deploy hook: not configured (Render Blueprint auto-deploys from main)"
+              echo "- Backend deploy hook: not configured"
             fi
-            if [ -n "$RENDER_WEB_PROD_DEPLOY_HOOK" ]; then
-              echo "- Render frontend deploy hook: configured"
+            if [ -n "$FRONTEND_PROD_DEPLOY_HOOK" ]; then
+              echo "- Frontend deploy hook: configured"
             else
-              echo "- Render frontend deploy hook: not configured (Render Static Site auto-deploys from main)"
+              echo "- Frontend deploy hook: not configured"
             fi
             if [ -n "$PROD_HEALTH_URL" ]; then
               echo "- Production health URL: configured; /live and /ready checks were attempted"
@@ -78,8 +78,8 @@ jobs:
               echo "- Production health URL: not configured; no live backend health check was performed"
             fi
             if [ -n "$PROD_WEB_URL" ]; then
-              echo "- Production frontend URL: configured; Render Static Site check was attempted"
+              echo "- Production frontend URL: configured; frontend check was attempted"
             fi
             echo "- Map tiles: OpenStreetMap is the frontend fallback and does not require a VITE_MAP_TILE_URL API key."
-            echo "- Frontend API: VITE_API_BASE_URL is wired automatically in render.yaml from groundtruth-ai-api's RENDER_EXTERNAL_URL."
+            echo "- Frontend API: set VITE_API_BASE_URL to your deployed backend API base URL."
           } >> "$GITHUB_STEP_SUMMARY"

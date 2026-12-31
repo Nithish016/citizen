@@ -77,42 +77,55 @@ npm run build
 
 ---
 
-## Production Deployment Guide (Aiven PostgreSQL + Render)
+## Production Deployment Guide (Managed PostgreSQL + Docker + Static Frontend)
 
-GroundTruth AI deploys both the **Backend Docker Web Service (`groundtruth-ai-api`)** and the **Frontend Static Site (`groundtruth-ai-web`)** together on **Render** using [`render.yaml`](render.yaml), backed by **Managed PostgreSQL (Aiven PostgreSQL)**.
-
-Follow these steps in order so **login, registration, interactive Leaflet maps, geolocation, image uploads, and analytics** all work immediately after deploying.
+GroundTruth AI runs as two independent services backed by **Managed PostgreSQL (Aiven PostgreSQL)**:
+- **Backend API:** Java 21 + Spring Boot Docker container ([`backend/Dockerfile`](backend/Dockerfile), listens on `0.0.0.0` and dynamic `PORT`, health check `/api/v1/health/ready`)
+- **Frontend Web App:** React + Vite static bundle (`frontend/`, build command `npm ci && npm run build`, publish directory `dist`, SPA rewrite `/* -> /index.html`)
 
 ### Step 1: Managed PostgreSQL Database (Aiven)
-1. Provision a free PostgreSQL 18 service (for example `groundtruth-pg` in `do-sgp` Singapore via [Aiven Console](https://console.aiven.io)).
+1. Provision a PostgreSQL 18 service (for example `groundtruth-pg` in `do-sgp` Singapore via [Aiven Console](https://console.aiven.io)).
 2. Spring Boot automatically initializes all 25 tables on first startup when `JPA_DDL_AUTO=update` is set (and [`backend/src/main/resources/db/postgres_schema.sql`](backend/src/main/resources/db/postgres_schema.sql) provides the portable PostgreSQL DDL).
 3. Copy your PostgreSQL connection details from Aiven **Overview / Connection information**:
    - `DATABASE_URL`: `jdbc:postgresql://<aiven-host>:<port>/<database>?sslmode=require`
    - `DATABASE_USERNAME`: `<aiven-user>` *(e.g., `avnadmin`)*
    - `DATABASE_PASSWORD`: `<your-postgres-password>`
 
-### Step 2: Deploy Backend & Frontend Together on Render (Blueprint)
-1. In Render Dashboard, click **New -> Blueprint**, connect `https://github.com/Nithish016/groundtruthai`, and select branch `main`.
-2. Render reads [`render.yaml`](render.yaml) and provisions two services:
-   - **`groundtruth-ai-api`** (`runtime: docker`, `./backend/Dockerfile`, binds to `0.0.0.0` on Render's dynamic `PORT`, health check `/api/v1/health/ready`)
-   - **`groundtruth-ai-web`** (`runtime: static`, root directory `frontend`, build `npm ci && npm run build`, publish `dist`, SPA `/* -> /index.html` rewrite, security headers, and `VITE_API_BASE_URL` automatically wired from `groundtruth-ai-api`'s `RENDER_EXTERNAL_URL`)
-3. Fill in the prompted `sync: false` environment variables on **`groundtruth-ai-api`**:
-   | Variable | Value |
-   | --- | --- |
-   | `DATABASE_URL` | `jdbc:postgresql://<aiven-host>:<port>/<database>?sslmode=require` |
-   | `DATABASE_USERNAME` | `<aiven-user>` |
-   | `DATABASE_PASSWORD` | `<your-postgres-password>` |
-   | `JWT_SECRET` | Strong random secret (`>= 32` characters) |
-   | `CORS_ALLOWED_ORIGINS` | Your Render Static Site URL, e.g. `https://groundtruth-ai-web.onrender.com` (no trailing slash; comma-separated for multiple domains) |
-4. Optional integrations (safe defaults `placeholder` are already set in `render.yaml` so reporting & auth work out of the box):
-   - **AI Classification:** `AI_PROVIDER=gemini` (or `openai`), `AI_API_KEY=<key>`, `AI_MODEL=gemini-2.5-flash`
-   - **Persistent Cloud Evidence Storage (recommended on Render):** `IMAGE_STORAGE_PROVIDER=cloudinary`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `IMAGE_STORAGE_SECRET`
-   - **Frontend Map Tile Provider (on `groundtruth-ai-web`):** `VITE_MAP_TILE_URL` defaults to OpenStreetMap (`https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png`) without needing an API key, or can be pointed to your commercial OSM/MapTiler provider tile URL. Never put backend secrets in `VITE_*` variables.
-5. Note on Render URLs: If Render assigns a unique suffix to `groundtruth-ai-web` (for example `https://groundtruth-ai-web-xxxx.onrender.com`), update **`CORS_ALLOWED_ORIGINS`** on `groundtruth-ai-api` to match that exact `https://` URL so login/registration CORS requests succeed.
+### Step 2: Deploy Backend API (Docker)
+Deploy [`backend/Dockerfile`](backend/Dockerfile) with Docker context `./backend` and configure these environment variables:
+| Variable | Value |
+| --- | --- |
+| `APP_ENV` | `prod` |
+| `SPRING_PROFILES_ACTIVE` | `prod` |
+| `DATABASE_URL` | `jdbc:postgresql://<aiven-host>:<port>/<database>?sslmode=require` |
+| `DATABASE_USERNAME` | `<aiven-user>` |
+| `DATABASE_PASSWORD` | `<your-postgres-password>` |
+| `JPA_DDL_AUTO` | `update` |
+| `JWT_SECRET` | Strong random secret (`>= 32` characters) |
+| `CORS_ALLOWED_ORIGINS` | Your deployed frontend HTTPS origin (no trailing slash; comma-separated for multiple domains) |
+| `RATE_LIMIT_TRUST_FORWARDED_FOR` | `true` |
+| `GEOCODING_PROVIDER` | `nominatim` |
+| `GEOCODING_URL` | `https://nominatim.openstreetmap.org/search` |
+
+Optional integrations (safe defaults `placeholder` are already set so reporting & auth work out of the box):
+- **AI Classification:** `AI_PROVIDER=gemini` (or `openai`), `AI_API_KEY=<key>`, `AI_MODEL=gemini-2.5-flash`
+- **Persistent Cloud Evidence Storage:** `IMAGE_STORAGE_PROVIDER=cloudinary`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `IMAGE_STORAGE_SECRET`
+
+### Step 3: Deploy Frontend Static Site (Firebase Hosting)
+Configured via [`firebase.json`](firebase.json) and [`.firebaserc`](.firebaserc) (project `studio-9754648249-24a43`). Set your live backend URL in `frontend/.env` (`VITE_API_BASE_URL=https://<your-api-host>/api/v1`), then build and deploy:
+```powershell
+cd frontend
+npm ci
+npm run build
+cd ..
+firebase login
+firebase deploy --only hosting
+```
+*(Firebase Hosting serves the React + Vite frontend over HTTPS with SPA rewrites `** -> /index.html`. Deploy `backend/Dockerfile` separately to a Java 21 Docker host such as Google Cloud Run and update `CORS_ALLOWED_ORIGINS` to include your `https://<project-id>.web.app` URL.)*
 
 ## Post-Deploy Verification Checklist
-1. Check `GET https://<your-api-service>.onrender.com/api/v1/health/ready` (or `/api/v1/health`) → confirm `status: READY` / `UP` and `databaseStatus: CONNECTED`.
-2. Open `https://<your-web-service>.onrender.com/system` → confirm frontend connects cleanly to the backend API.
+1. Check `GET https://<your-api-host>/api/v1/health/ready` (or `/api/v1/health`) → confirm `status: READY` / `UP` and `databaseStatus: CONNECTED`.
+2. Open `https://<your-frontend-host>/system` → confirm frontend connects cleanly to the backend API.
 3. Open `/nearby` → confirm Leaflet map tiles load with OpenStreetMap attribution and Hyderabad city filters work.
 4. Open `/register` → register a citizen account, verify redirect to `/citizen/dashboard`, and confirm `/login` signs in cleanly.
 5. Open `/citizen/report` → upload an image, select map pin / GPS, submit report, and confirm it appears in **My Reports**, **Nearby Incidents**, and **Public Transparency**.
